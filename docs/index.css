@@ -9,6 +9,26 @@ body {
     linear-gradient(125deg, #c0efda, #d6f7ce 55%, #a5e5cf);
   min-height: 100svh;
 }
+body::before, body::after {
+  content: "";
+  position: fixed;
+  width: clamp(450px, 71vw, 1250px);
+  aspect-ratio: 1;
+  background: url(contours.svg) center / contain no-repeat;
+  opacity: .16;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before { top: 0; left: 0; translate: -53% -52% }
+body::after { bottom: 0; right: 0; translate: 50% 52%; rotate: 175deg }
+@media (prefers-reduced-motion: no-preference) {
+  body::before { animation: drift 21s ease-in-out infinite alternate }
+  body::after { animation: drift 26s -12s ease-in-out infinite alternate-reverse }
+  @keyframes drift {
+    from { transform: rotate(-12deg) scale(.96) }
+    to { transform: rotate(13deg) scale(1.12) }
+  }
+}
 main { width: min(94%, 1080px); margin: auto; padding: clamp(2rem, 11svh, 8rem) 0 4rem }
 .canopy { display: block; width: min(50%, 55svh, 480px); height: auto; margin: auto; transform-origin: bottom }
 nav {
@@ -132,7 +152,7 @@ a:hover { background: white; box-shadow: 0 6px 24px #0f572526 }
   summary, summary::after, a { transition: background-color .25s, transform .25s, box-shadow .25s }
   details[open] a { animation: grow .3s ease-out backwards }
   details[open] a + a { animation-delay: .08s }
-  .canopy { animation: sway 7s ease-in-out infinite alternate }
+
   @keyframes grow { from { opacity: 0; transform: translateY(-12px) } }
-  @keyframes sway { from { transform: skewX(-1deg) } to { transform: skewX(1deg) } }
+
 }

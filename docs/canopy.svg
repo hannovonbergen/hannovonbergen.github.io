@@ -1,54 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
   <defs>
-    <path id="leaf" d="M0 0Q-5-53 53-53Q54 2 0 0"/>
-    <g id="bloom">
-      <ellipse rx="9" ry="25"/><ellipse rx="9" ry="25" transform="rotate(60)"/><ellipse rx="9" ry="25" transform="rotate(-60)"/>
-      <circle r="6" fill="#174e3c"/>
+    <g id="pine">
+      <path d="M0-174 47-91H28L63-27H-63L-28-91H-47Z"/>
+      <path d="M0-174 47-91H28L63-27H0Z" fill="#063e42" opacity=".32"/>
+      <path d="M0 0V-116M0-84l-19-20M0-62l22-22" fill="none" stroke="#103f38" stroke-width="4" stroke-linecap="round"/>
     </g>
-    <g id="fork" fill="none" stroke="#22694f" stroke-width="3">
-      <path d="M240 247Q240 210 191 210H139Q94 210 94 166V124Q94 91 61 91H34M94 133Q94 112 121 112H157M94 166Q94 145 71 145H45M162 210Q185 210 185 183V135Q185 108 163 88L131 56M185 178Q185 151 161 151H145M185 129Q185 99 203 86L225 64"/>
+    <g id="birch">
+      <rect x="-37" y="-164" width="74" height="132" rx="37"/>
+      <path d="M0-164a37 37 0 0 1 37 37v58A37 37 0 0 1 0-32Z" fill="#143d44" opacity=".18"/>
+      <path d="M0 0V-126M0-105l-15-15M0-83l18-18M0-61l-17-17" fill="none" stroke="#143f38" stroke-width="4" stroke-linecap="round"/>
     </g>
   </defs>
-  <use href="#fork"/>
-  <use href="#fork" transform="translate(480 0) scale(-1 1)"/>
-  <path fill="none" stroke="#22694f" stroke-width="3" d="M240 270V35"/>
-  <g fill="#21815c">
-    <use href="#leaf" transform="translate(240 206) scale(.8)"/>
-    <use href="#leaf" transform="translate(240 162) scale(-.8 .8)"/>
-    <use href="#leaf" transform="translate(240 114) scale(.57)"/>
-    <use href="#leaf" transform="translate(185 201) scale(-.78 .78)"/>
-    <use href="#leaf" transform="translate(94 131) scale(-.53 .53)"/>
-    <use href="#leaf" transform="translate(386 150) scale(-.56 .56)"/>
-    <use href="#leaf" transform="translate(295 106) rotate(23) scale(.77)"/>
-    <use href="#leaf" transform="translate(338 210) rotate(226) scale(.77)"/>
+  <circle cx="301" cy="65" r="44" fill="#ffc34c"/>
+  <g fill="none" stroke="#22694f" stroke-width="3" stroke-linecap="round">
+    <path d="M74 165v22q0 17 17 17h110q39 0 39 39v27M153 190q0 14 14 14M240 245q0-26 26-26h123q17 0 17-17v-31M328 197q0 22-22 22"/>
+    <path d="M107 53q9 0 14 8 5-8 14-8M129 16q7 0 10 6 4-6 10-6M387 73q7 0 11 7 4-7 11-7"/>
   </g>
-  <g fill="#74bf56">
-    <use href="#leaf" transform="translate(240 235) scale(-.79 .79)"/>
-    <use href="#leaf" transform="translate(185 138) scale(-.51 .51)"/>
-    <use href="#leaf" transform="translate(94 155) scale(.7)"/>
-    <use href="#leaf" transform="translate(94 97) scale(.54)"/>
-    <use href="#leaf" transform="translate(240 112) scale(-.56 .56)"/>
-    <use href="#leaf" transform="translate(295 206) scale(.85)"/>
-    <use href="#leaf" transform="translate(386 108) scale(-.72 .72)"/>
-    <use href="#leaf" transform="translate(386 177) scale(.55)"/>
-  </g>
-  <g fill="#398f6b">
-    <use href="#leaf" transform="translate(97 182) rotate(-112) scale(.86)"/>
-    <use href="#leaf" transform="translate(386 173) rotate(98) scale(.83)"/>
-    <use href="#leaf" transform="translate(240 62) scale(.8)"/>
-    <use href="#leaf" transform="translate(163 88) rotate(-38) scale(.65)"/>
-  </g>
-  <use href="#bloom" x="131" y="56" fill="#ff865b"/>
-  <use href="#bloom" x="349" y="56" fill="#a38bf0"/>
-  <use href="#bloom" x="45" y="145" fill="#ffbf3e"/>
-  <use href="#bloom" x="439" y="145" fill="#ff865b"/>
-  <circle cx="240" cy="31" r="20" fill="#ffc544"/>
-  <circle cx="34" cy="91" r="11" fill="#967be0"/>
-  <circle cx="446" cy="91" r="12" fill="#258b65"/>
-  <circle cx="145" cy="151" r="14" fill="#a38bf0"/>
-  <circle cx="335" cy="151" r="14" fill="#ffbf3e"/>
-  <circle cx="157" cy="112" r="7" fill="#258b65"/>
-  <circle cx="323" cy="112" r="7" fill="#ff865b"/>
-  <circle cx="225" cy="64" r="6" fill="#0c6147"/>
-  <circle cx="255" cy="64" r="6" fill="#0c6147"/>
+  <use href="#birch" fill="#f39459" transform="translate(74 180) scale(.66)"/>
+  <use href="#pine" fill="#3ba7ad" transform="translate(153 192) scale(.87)"/>
+  <use href="#pine" fill="#90be48" transform="translate(406 188) scale(.55)"/>
+  <use href="#birch" fill="#5bbf84" transform="translate(328 198) scale(.9)"/>
+  <use href="#pine" fill="#198661" transform="translate(240 245) scale(1.3)"/>
 </svg>
