@@ -10,7 +10,7 @@ let playback = 0
 const t = (en, german) => de ? german : en
 const locale = () => t('en-US','de-DE')
 const format = n => n.toLocaleString(locale())
-const current = () => trail.at(-1) ?? number
+const current = () => trail.at(-1)?.value ?? number
 
 function label(element, text) {
   element.title = text
@@ -54,7 +54,7 @@ function tile(power, count) {
   button.onclick = () => {
     if (!power) return speak(count)
     const origin = canvas.getBoundingClientRect()
-    trail.push(value)
+    trail.push({value, tone: trail.at(-1)?.tone})
     render()
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const target = stage.querySelector('canvas')

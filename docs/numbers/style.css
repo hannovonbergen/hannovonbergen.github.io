@@ -23,7 +23,7 @@ button,a {
   border:0; border-radius:50px; color:inherit; background:none; padding:0;
   cursor:pointer; touch-action:manipulation; transition:transform .15s,filter .15s;
 }
-button:hover,a:hover { filter:brightness(1.09) }
+button:not(.cluster):hover,a:hover { filter:brightness(1.09) }
 button:active,a:active { transform:translateY(3px) }
 button:disabled { opacity:.5; cursor:default }
 svg { width:1.45em; height:1.45em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }

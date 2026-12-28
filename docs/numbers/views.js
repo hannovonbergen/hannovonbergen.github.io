@@ -70,10 +70,10 @@ function renderDotField(n) {
     : count > 100 ? t('Tap a group to zoom in','Tippe auf eine Gruppe zum Vergrößern')
     : t('Tap the dots','Tippe auf die Punkte')
 
-  function open(value,origin) {
+  function open(value,origin,tone) {
     stopSpeech()
     const from = origin.getBoundingClientRect()
-    trail.push(value)
+    trail.push({value,tone})
     render()
     const next = $('#field')
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -96,12 +96,13 @@ function renderDotField(n) {
     group.className = 'cluster'
     group.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)'
     group.style.gridTemplateRows = 'repeat(' + rows + ',1fr)'
-    group.style.setProperty('--tone', ['#ffbd38','#65dcff','#ff8069','#8dedac','#d4afff'][start/100%5])
+    const tone = trail.at(-1)?.tone ?? ['#ffbd38','#65dcff','#ff8069','#8dedac','#d4afff'][start/100%5]
+    group.style.setProperty('--tone',tone)
     group.innerHTML = '<i></i>'.repeat(amount)
     const value = count > 100 ? BigInt(amount)*unit : unit
     label(group,format(value))
     group.onclick = event => {
-      if (unit > 1n || count > 100) return open(value,group)
+      if (unit > 1n || count > 100) return open(value,group,tone)
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return speak(n)
       const balls = [...group.children]
       const index = Math.max(0,balls.indexOf(event.target))
