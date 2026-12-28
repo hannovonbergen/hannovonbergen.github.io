@@ -6,11 +6,13 @@
   <title>Number blocks</title>
   <link rel="icon" href="../sprout.svg">
   <link rel="stylesheet" href="../type.css">
-  <link rel="stylesheet" href="style.css?v=marbles3">
+  <link rel="stylesheet" href="style.css?v=zoom1">
   <script defer src="words.js"></script>
-  <script defer src="blocks.js"></script>
-  <script defer src="views.js?v=marbles3"></script>
-  <script defer src="app.js?v=marbles3"></script>
+  <script defer src="blocks.js?v=zoom1"></script>
+  <script defer src="views.js?v=zoom1"></script>
+  <script defer src="plane.js?v=zoom1"></script>
+  <script defer src="camera.js?v=zoom1"></script>
+  <script defer src="app.js?v=zoom1"></script>
 </head>
 <body>
   <main>
@@ -25,6 +27,12 @@
     </div>
     <div id="status" role="status"></div>
     <section id="stage"></section>
+    <div id="zoom" hidden>
+      <button id="far">−</button>
+      <input id="depth" type="range" min="0" step="any" value="0">
+      <button id="near">+</button>
+      <button id="all">↶</button>
+    </div>
     <footer>
       <button data-view="blocks"><svg viewBox="0 0 24 24"><path d="M2 7 12 2l10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10"/></svg><span></span></button>
       <button data-view="dots"><svg viewBox="0 0 24 24" fill="currentColor"><path stroke-width="5" d="M5 5h0m7 0h0m7 0h0M5 12h0m7 0h0m7 0h0M5 19h0m7 0h0m7 0h0"/></svg><span></span></button>

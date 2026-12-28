@@ -4,13 +4,13 @@ const statusLine = $('#status')
 const languages = [...document.querySelectorAll('#languages button')]
 let de = navigator.language.startsWith('de')
 let number = 1234n
-let trail = []
+
 let recognition
 let playback = 0
 const t = (en, german) => de ? german : en
 const locale = () => t('en-US','de-DE')
 const format = n => n.toLocaleString(locale())
-const current = () => trail.at(-1)?.value ?? number
+const current = () => number
 
 function label(element, text) {
   element.title = text
@@ -20,86 +20,14 @@ function label(element, text) {
 function layout() {
   const size = Math.min(innerHeight * .145, (innerWidth * .88 - 84) / (format(current()).length * .64), 150)
   $('#say').style.fontSize = Math.max(22,size) + 'px'
-  if (view === 'dots') layoutDots()
-  if (view !== 'blocks') return
-  const n = stage.childElementCount || 1
-  const cols = Math.min(n, Math.max(2, Math.floor(stage.clientWidth / 157)))
-  const rows = Math.ceil(n / cols)
-  stage.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))'
-  stage.style.gridTemplateRows = 'repeat(' + rows + ', minmax(135px, 1fr))'
-  // Match the size of one unit within each thousand-based level.
-  const scales = {}
-  const canvases = [...stage.querySelectorAll('canvas')]
-  for (const canvas of canvases) {
-    const {width,height,level} = canvas.dataset
-    const box = canvas.parentElement
-    const available = box.clientHeight - box.lastChild.offsetHeight - innerHeight * .018
-    scales[level] = Math.min(scales[level] ?? Infinity, box.clientWidth / width, available / height)
-  }
-  for (const canvas of canvases) {
-    canvas.style.width = canvas.dataset.width * scales[canvas.dataset.level] + 'px'
-  }
-}
-
-function tile(power, count) {
-  const value = 10n ** BigInt(power)
-  const button = document.createElement('button')
-  button.className = 'tile'
-  const canvas = document.createElement('canvas')
-  const caption = document.createElement('span')
-  draw(canvas, power, count, String(current()).length > 15 && !trail.length ? 360 : 1100)
-  caption.textContent = count + ' × ' + compact(value)
-  button.append(canvas, caption)
-  label(button, caption.textContent + ' · ' + (power ? t('Look inside','Hineinschauen') : t('Count','Zählen')))
-  button.onclick = () => {
-    if (!power) return speak(count)
-    const origin = canvas.getBoundingClientRect()
-    trail.push({value, tone: trail.at(-1)?.tone})
-    render()
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const target = stage.querySelector('canvas')
-      const box = target.getBoundingClientRect()
-      const dx = origin.left + origin.width / 2 - box.left - box.width / 2
-      const dy = origin.top + origin.height / 2 - box.top - box.height / 2
-      target.animate([
-        {transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.25)'},
-        {transform: 'none'}
-      ], {duration:420, easing:'ease-out'})
-    }
-    $('#back').focus({preventScroll:true})
-  }
-  stage.append(button)
+  cameraResize()
 }
 
 function hint() {
   statusLine.replaceChildren()
   const message = document.createElement('span')
   message.id = 'message'
-  if (trail.length) {
-    const back = document.createElement('button')
-    back.id = 'back'
-    back.textContent = '↶ ' + t('Back','Zurück')
-    label(back,t('Back','Zurück'))
-    back.onclick = () => { trail.pop(); render() }
-    statusLine.append(back)
-    if (trail.length > 1) {
-      const reset = document.createElement('button')
-      reset.id = 'reset'
-      reset.textContent = t('All','Alles')
-      reset.onclick = () => show(number)
-      statusLine.append(reset)
-    }
-  }
-  if (view === 'beads') {
-    message.textContent = describe(current())
-  } else if (view === 'dots') {
-    message.textContent = ''
-  } else if (trail.length) {
-    message.textContent = t('One block up close','Ein Block ganz nah')
-  } else {
-    message.textContent = number >= 10 ? t('Tap a block to look inside','Tippe auf einen Block und schau hinein')
-      : t('Say a number or tap the pencil','Sag eine Zahl oder tippe auf den Stift')
-  }
+  message.textContent = describe(number)
   statusLine.append(message)
 }
 
@@ -125,13 +53,8 @@ function render() {
   hint()
   stage.replaceChildren()
   stage.scrollTop = stage.scrollLeft = 0
-  if (view === 'dots') renderDotField(n)
-  else if (view === 'beads') beads(n)
-  else if (trail.length && /^10+$/.test(String(n))) tile(String(n).length-2,10)
-  else if (!n) stage.textContent = t('No blocks','Keine Blöcke')
-  else [...String(n)].forEach((digit,i,s) => {
-    if (+digit) tile(s.length-1-i,+digit)
-  })
+  if (view === 'beads') beads(n)
+  mountCamera(n)
   layout()
 }
 
@@ -148,7 +71,6 @@ function stopSpeech() {
 function show(n) {
   stopSpeech()
   number = n
-  trail = []
   render()
 }
 
@@ -245,12 +167,35 @@ function speechError(code, detail = '') {
   }
 }
 
-$('#mic').onclick = () => {
+$('#mic').onclick = async () => {
   if (recognition) {
     recognition.stop()
     return
   }
   stopSpeech()
+  if (/Android/i.test(navigator.userAgent) && navigator.mediaDevices?.getUserMedia) {
+    // Ask from the tap itself. Release the input before Android's recognizer opens it.
+    const pending = {
+      abort() {},
+      stop() { stopSpeech(); hint() }
+    }
+    recognition = pending
+    $('#message').textContent = t('Checking microphone…','Mikrofon wird geprüft…')
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true})
+      stream.getTracks().forEach(track => track.stop())
+      if (recognition !== pending) return
+    } catch (error) {
+      if (recognition !== pending) return
+      recognition = null
+      $('#message').textContent = error.name === 'NotAllowedError'
+        ? t('Allow the microphone in Chrome site settings and Android app permissions.',
+            'Erlaube das Mikrofon in Chrome unter Website-Einstellungen und in den Android-App-Berechtigungen.')
+        : speechError('audio-capture')
+      return
+    }
+    recognition = null
+  }
   listen(true)
 }
 
