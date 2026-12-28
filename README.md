@@ -1,4 +1,4 @@
-# Selected projects
+# Projects
 
 GitHub Pages publishes `docs/` from `main` to https://hannovonbergen.github.io/.
 
