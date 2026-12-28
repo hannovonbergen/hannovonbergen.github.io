@@ -4,36 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project garden</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <link rel="icon" href="sprout.svg">
+  <script defer src="garden.js?v=2"></script>
 </head>
 <body>
   <main>
-    <header>
-      <h1>Project <em>garden</em></h1>
-      <img src="tree.svg" alt="">
-    </header>
-    <section>
-      <h2>My projects</h2>
-      <div class="projects">
-        <article>
-          <img src="numbers.svg" alt="" width="520" height="200">
-          <h3>Number intuition</h3>
-          <p>How many dots did you see? A game for children to get a feel for numbers at a glance.</p>
-        </article>
-        <article>
-          <img src="walk.svg" alt="" width="520" height="200">
-          <h3>3D walking simulator</h3>
-          <p>A little world to explore on foot. Pick a direction and see what’s over the next hill.</p>
-        </article>
+    <section id="home" aria-label="Project index">
+      <div>
+        <h1><img src="sprout.svg" alt="" width="44" height="44"> Project garden</h1>
+        <nav aria-label="Projects">
+          <h2>My projects</h2>
+          <a href="#numbers"><img src="numbers.svg" alt="">Number intuition <span>↓</span></a>
+          <a href="#walk"><img src="walk.svg" alt="">3D walking simulator <span>↓</span></a>
+          <h2>Friendly projects</h2>
+          <a href="https://nicolaviolette.github.io/linking-tree/"><img src="tree.svg" alt="">Linking Tree <span>↗</span></a>
+        </nav>
       </div>
     </section>
-    <section>
-      <h2>Friendly projects</h2>
-      <a href="https://nicolaviolette.github.io/linking-tree/">
-        <img src="sprout.svg" alt="" width="44" height="44">
-        Linking Tree <span aria-hidden="true">↗</span>
-      </a>
+    <section id="numbers" aria-labelledby="numbers-title">
+      <div>
+        <a href="#home">↑ All projects</a>
+        <h2 id="numbers-title">Number intuition</h2>
+        <p>How many dots can you spot?</p>
+        <div id="dots"></div>
+        <div id="choices" aria-label="Choose a number" role="group"></div>
+        <p id="result" role="status"></p>
+        <a href="#walk">3D walking simulator ↓</a>
+      </div>
+    </section>
+    <section id="walk" aria-labelledby="walk-title">
+      <div>
+        <a href="#home">↑ All projects</a>
+        <h2 id="walk-title">3D walking simulator</h2>
+        <p>Use the arrow keys or hold a button to explore the woods.</p>
+        <canvas width="1200" height="580" aria-label="First-person view of a pine forest"></canvas>
+        <div id="controls">
+          <button aria-label="Turn left" data-key="ArrowLeft">←</button>
+          <button aria-label="Walk forward" data-key="ArrowUp">↑</button>
+          <button aria-label="Walk backward" data-key="ArrowDown">↓</button>
+          <button aria-label="Turn right" data-key="ArrowRight">→</button>
+        </div>
+        <a href="#numbers">↑ Number intuition</a>
+      </div>
     </section>
   </main>
 </body>
