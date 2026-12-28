@@ -68,14 +68,51 @@ const $ = selector => document.querySelector(selector)
 const speech = window.SpeechSynthesisUtterance && window.speechSynthesis
 let sound = !!speech
 
+const voiceMenu = $('#voice')
+const locale = () => t('en-US', 'de-DE')
+const voiceKey = () => 'mixer-voice-' + locale()
+let voices = []
+
+function refreshVoices() {
+  if (!speech) return
+  const lang = locale().slice(0, 2)
+  const tag = voice => voice.lang.replace('_', '-').toLowerCase()
+  function rank(voice) {
+    const quality = /premium|natural|neural/i.test(voice.name) ? 6 :
+      /enhanced|erweitert|google/i.test(voice.name) ? 4 : 0
+    return quality + 2 * (tag(voice) === locale().toLowerCase()) + Number(!!voice.default)
+  }
+  voices = speech.getVoices().filter(v => tag(v).split('-')[0] === lang)
+    .sort((a, b) => rank(b) - rank(a))
+  voiceMenu.replaceChildren(new Option(t('Automatic', 'Automatisch'), ''))
+  for (const voice of voices) {
+    voiceMenu.add(new Option(voice.name + ' (' + voice.lang + ')', voice.voiceURI))
+  }
+  try {
+    const saved = localStorage.getItem(voiceKey())
+    if (voices.some(v => v.voiceURI === saved)) voiceMenu.value = saved
+  } catch { /* Storage can be disabled. */ }
+}
+
 function speak(text) {
   if (!sound || !text) return
   speech.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = t('en-US', 'de-DE')
-  utterance.rate = 0.85
+  const voice = voices.find(v => v.voiceURI === voiceMenu.value) || voices[0]
+  if (voice) utterance.voice = voice
+  utterance.lang = voice?.lang || locale()
+  utterance.rate = 0.88
   speech.speak(utterance)
 }
+
+$('#voices').hidden = !speech
+speech?.addEventListener('voiceschanged', refreshVoices)
+$('#preview').onclick = () => speak(t('Yellow and blue make green.', 'Gelb und Blau ergeben Grün.'))
+voiceMenu.onchange = () => {
+  try { localStorage.setItem(voiceKey(), voiceMenu.value) } catch { /* Optional preference */ }
+  $('#preview').click()
+}
+
 const slots = [{ index: 2 }, { index: 4 }]
 let active = 0
 let result
@@ -86,14 +123,21 @@ function sample(slot) {
   return { light, rgb: (light ? lights : paints)[index], hue: index < 6 ? index : null }
 }
 
-function show(button, value, label) {
+function show(button, value, label, light = value?.light) {
   const pot = button.querySelector('.pot')
   pot.classList.toggle('empty', !value)
-  pot.classList.toggle('lit', !!value?.light)
-  pot.style.setProperty('--color', value ? cssColor(value.rgb) : 'transparent')
+  pot.classList.toggle('lit', !!light)
+  pot.querySelector('use').setAttribute('href', light ? '#stage' : '#can')
+  pot.style.setProperty('--color', value ? cssColor(value.rgb) : '#ddd7ca')
   const name = button.querySelector('.name')
   name.textContent = label
   if (value && sound) name.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#sound"/></svg>')
+}
+
+function speakMix() {
+  const [a, b] = slots.map(slot => closest(sample(slot).rgb))
+  const c = closest(result.rgb)
+  speak(t(a + ' and ' + b + ' make ' + c + '.', a + ' und ' + b + ' ergeben ' + c + '.'))
 }
 
 const cssColor = color => 'rgb(' + color.join(',') + ')'
@@ -111,6 +155,7 @@ const terms = [...document.querySelectorAll('.mix b')].map((sign, i) => {
       active = i
       slots[i].light = !!j
       render()
+      if (result) speakMix()
     }
   })
   return term
@@ -122,7 +167,8 @@ const swatches = palette.map(([name], index) => {
     slots[active] = { index, light: slots[active].light }
     if (!sample(slots[1 - active])) active = 1 - active
     render()
-    speak(name[language] + (result ? t('. Mix: ', '. Mischung: ') + closest(result.rgb) : ''))
+    if (!result) return speak(name[language])
+    speakMix()
   }
   $('.tray').append(button)
   return button
@@ -163,6 +209,10 @@ $('#speaker').onclick = () => {
 }
 
 function translate() {
+  $('#voices summary').textContent = t('Voice settings', 'Stimme auswählen')
+  $('#preview').textContent = t('Listen', 'Anhören')
+  voiceMenu.ariaLabel = t('Voice', 'Stimme')
+  refreshVoices()
   document.documentElement.lang = t('en', 'de')
   document.title = $('h1').textContent = t('Color mixer', 'Farbmischer')
   $('p').textContent = t('Tap a pot, then pick a color!', 'Topf antippen, Farbe wählen!')
@@ -183,13 +233,13 @@ function translate() {
 }
 
 function render() {
+  $('#preview').disabled = !sound
   $('#speaker').ariaPressed = String(sound)
   speech?.cancel()
   const values = slots.map(sample)
   terms.forEach((term, i) => {
     const button = term.querySelector('.pick')
     const label = values[i] ? closest(values[i].rgb) : t('Pick one', 'Wähle')
-    show(button, values[i], label)
     const position = i ? t('Second color', 'Zweite Farbe') : t('First color', 'Erste Farbe')
     button.ariaLabel = position + ', ' + label
     term.querySelector('.switch').ariaLabel = position
@@ -198,6 +248,7 @@ function render() {
       toggle.lastChild.textContent = j ? t('Light', 'Licht') : t('Paint', 'Farbe')
       toggle.ariaPressed = String(!!slots[i].light === !!j)
     })
+    show(button, values[i], label, slots[i].light)
   })
   swatches.forEach((button, i) => {
     button.style.setProperty('--color', cssColor((slots[active].light ? lights : paints)[i]))

@@ -63,10 +63,10 @@ section::after { left:auto; right:2%; transform:rotate(16deg) }
 h1 { margin:0; font-size:clamp(36px,6vw,60px); line-height:1.08; font-weight:650; letter-spacing:-.025em }
 p { margin:9px 0 36px; font-size:clamp(17px,2.4vw,22px); color:#826453; font-weight:450 }
 .mix { display:grid; grid-template-columns: 28% 8% 28% 8% 28% }
-b { font-size:clamp(26px,5vw,54px); margin-top:min(6vw,60px); color:#88634a }
+b { font-size:clamp(26px,5vw,54px); margin-top:min(6vw,58px); color:#88634a }
 .term { display:grid; justify-items:center; align-content:start; min-width:0 }
 .pick, #say { flex-direction:column; width:100%; gap:16px }
-.pot, .tray button {
+.tray button {
   position:relative;
   border-radius:50%;
   aspect-ratio:1;
@@ -78,26 +78,16 @@ b { font-size:clamp(26px,5vw,54px); margin-top:min(6vw,60px); color:#88634a }
     0 3px 1px #fff,0 6px 0 #c9bba6,0 10px 12px #50331d47;
   border: min(1vw,10px) solid #eee8da;
 }
-.pot { width:78%; max-width:177px }
-.pick[aria-pressed=true] .pot { outline:4px dashed #008779; outline-offset:9px }
-.pot::before, .pot::after {
-  content:"";
-  position:absolute;
-  inset:8%;
-  border-radius:50%;
-  border:solid transparent;
-  border-width:min(.85vw,8px);
-  border-top-color:#fffc;
-  transform:rotate(-38deg);
-}
-.pot::after { inset:16%; transform:rotate(137deg); border-top-color:#fff5; border-width:min(.5vw,5px) }
-.pot.lit {
-  border-color:#4b4343;
-  background:radial-gradient(circle,#ffffff55,transparent 58%),var(--color);
-  box-shadow:0 0 20px var(--color),0 5px #312c2c,inset 0 0 12px white;
-}
-.pot.empty { background:#eee8db }
-.empty::before { content:"?"; border:none; transform:none; display:grid; place-items:center; font-size:clamp(28px,6vw,64px); color:#b0a594 }
+.pot { width:88%; max-width:185px; aspect-ratio:1; position:relative; border-radius:28%; color:var(--color) }
+.pot svg { position:absolute; inset:0; width:100%; height:100%; filter:drop-shadow(0 4px 2px #50331d24) }
+.pick[aria-pressed=true] .pot { outline:4px dashed #008779; outline-offset:3px }
+.pot.lit { background:radial-gradient(closest-side,var(--color), transparent) }
+.empty::before { content:"?"; position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(28px,6vw,64px); color:#fff; text-shadow:0 2px 6px #0009; z-index:1 }
+#voices { margin:22px auto 0; text-align:center; font-size:16px }
+summary { cursor:pointer; padding:10px }
+#voice, #preview { background:#fffaf0; color:inherit; font:inherit; padding:10px; border:none; border-radius:16px; max-width:65%; vertical-align:middle }
+#preview { display:inline-flex; background:#007568; color:white }
+#preview:disabled { opacity:.55 }
 .name { font-size:clamp(17px,3vw,27px); font-weight:600; min-height:2.2em; line-height:1.05 }
 .name svg { color:#00776a; width:1em; flex-shrink:0 }
 .switch { background:#ede6d9; padding:4px; gap:0; border-radius:32px; box-shadow: inset 0 2px 4px #562d141f; width:100%; max-width:202px }
@@ -140,8 +130,8 @@ b { font-size:clamp(26px,5vw,54px); margin-top:min(6vw,60px); color:#88634a }
   .switch button { flex:auto; width:100%; font-size:16px }
   #reuse { align-self:center; flex-direction:column; padding:0 4px; width:100%; height:86px; font-size:16px }
   #reuse svg { width:26px; height:26px }
-  .pick[aria-pressed=true] .pot { outline-width:3px; outline-offset:6px }
-  .pot { border-width:5px }
+  .pick[aria-pressed=true] .pot { outline-width:3px; outline-offset:2px }
+
   .name { font-size:clamp(16px,4.6vw,22px); gap:2px }
   b { margin-top:6vw }
   p { margin-bottom:26px }
