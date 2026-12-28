@@ -136,11 +136,13 @@ function render() {
 }
 
 function stopSpeech() {
-  recognition?.abort()
+  const active = recognition
   recognition = null
+  active?.abort()
   $('#mic').classList.remove('active')
   playback++
-  window.speechSynthesis?.cancel()
+  const speech = window.speechSynthesis
+  if (speech?.speaking || speech?.pending) speech.cancel()
 }
 
 function show(n) {
@@ -206,32 +208,132 @@ function speak(n) {
   next()
 }
 $('#say').onclick = () => speak(current())
+function speechError(code, detail = '') {
+  const apple = /Apple/.test(navigator.vendor)
+  if (/siri|dictation/i.test(detail) || (apple && ['not-allowed','service-not-allowed','unsupported'].includes(code))) {
+    return t('Check Siri or Dictation in System Settings and allow microphone access in Safari.',
+      'Prüfe Siri oder die Diktierfunktion in den Systemeinstellungen und erlaube Safari den Mikrofonzugriff.')
+  }
+  switch (code) {
+    case 'unsupported':
+      return t('This browser has no speech input. Try dictating into the pencil box.',
+        'Dieser Browser hat keine Spracheingabe. Diktiere ins Stiftfeld.')
+    case 'not-allowed':
+    case 'NotAllowedError':
+    case 'SecurityError':
+      return t('Allow microphone and speech access for this site.',
+        'Erlaube dieser Seite den Zugriff auf Mikrofon und Spracherkennung.')
+    case 'service-not-allowed':
+      return t('Speech recognition is disabled.','Die Spracherkennung ist deaktiviert.')
+    case 'audio-capture':
+      return t('Check your microphone in Sound settings.','Prüfe dein Mikrofon in den Toneinstellungen.')
+    case 'network':
+      return t('Can’t reach the speech service. Check your connection.',
+        'Spracherkennung nicht erreichbar. Prüfe deine Verbindung.')
+    case 'language-not-supported':
+      return t('English speech recognition is unavailable.','Deutsche Spracherkennung ist nicht verfügbar.')
+    case 'no-speech':
+      return t('No speech detected. Speak after the ring appears.',
+        'Keine Sprache erkannt. Sprich, sobald der Ring erscheint.')
+    case 'aborted':
+      return t('Listening was interrupted. Tap to retry.','Aufnahme unterbrochen. Tippe erneut.')
+    case 'empty':
+      return t('No words returned. Try dictating into the pencil box.',
+        'Keine Wörter erhalten. Diktiere ins Stiftfeld.')
+    default:
+      return t('Speech input failed','Spracheingabe fehlgeschlagen') + ' (' + code + ')'
+  }
+}
+
 $('#mic').onclick = () => {
-  if (recognition) return recognition.stop()
+  if (recognition) {
+    recognition.stop()
+    return
+  }
+  stopSpeech()
+  listen(true)
+}
+
+function listen(canRetry) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
-  const failed = () => {
+  const message = $('#message')
+  if (!Recognition) {
+    message.textContent = speechError('unsupported')
+    return
+  }
+  let session, owner
+  const started = performance.now()
+  let candidates = []
+  function finish(code, detail) {
+    if (recognition !== owner) return
+    $('#mic').classList.remove('active')
+    // Some mobile sessions close during microphone startup. Retry only once,
+    // never after a permission error, deliberate stop, or backgrounding.
+    if (canRetry && !candidates.length && !document.hidden &&
+        performance.now() - started < 1500 && (!code || code === 'no-speech' || code === 'aborted')) {
+      message.textContent = t('Restarting microphone…','Mikrofon startet erneut…')
+      const timer = setTimeout(() => {
+        recognition = null
+        if (!document.hidden) listen(false)
+        else hint()
+      },450)
+      recognition = {
+        abort: () => clearTimeout(timer),
+        stop() { stopSpeech(); hint() }
+      }
+      return
+    }
+    recognition = null
+    if (code) {
+      message.textContent = speechError(code,detail)
+      return
+    }
+    const value = candidates.map(text => parseNumber(text,de)).find(n => n != null)
+    if (value != null) show(value)
+    else if (candidates.length) message.textContent = t('I heard “','Ich habe „') +
+      candidates[0].slice(0,70) + t('”. Try a number.','“ gehört. Versuche eine Zahl.')
+    else message.textContent = speechError('empty')
+  }
+  try {
+    session = new Recognition()
+    recognition = {
+      abort: () => session.abort(),
+      stop() {
+        canRetry = false
+        session.stop()
+      }
+    }
+    owner = recognition
+    session.lang = locale()
+    session.interimResults = true
+    session.maxAlternatives = 4
+    session.continuous = false
+    session.onaudiostart = () => {
+      if (recognition !== owner) return
+      $('#mic').classList.add('active')
+      message.textContent = t('Listening…','Ich höre zu…')
+    }
+    session.onresult = event => {
+      if (recognition !== owner || !event.results.length) return
+      // Interim results can change. Only commit once the whole phrase is final or capture ends.
+      const results = Array.from(event.results)
+      const prefix = results.slice(0,-1).map(result => result[0].transcript.trim()).join(' ')
+      candidates = Array.from(results.at(-1), alt => (prefix + ' ' + alt.transcript).trim())
+      if (results.every(result => result.isFinal !== false)) finish()
+      else message.textContent = candidates[0].slice(-70)
+    }
+    session.onerror = event => {
+      if (candidates.length && ['aborted','no-speech'].includes(event.error)) finish()
+      else finish(event.error,event.message)
+    }
+    session.onend = () => finish()
+    message.textContent = t('Starting microphone…','Mikrofon startet…')
+    session.start()
+  } catch (error) {
     recognition = null
     $('#mic').classList.remove('active')
-    $('#message').textContent = t('Can’t hear you. Try the pencil.','Ich höre dich nicht. Probier den Stift.')
+    message.textContent = speechError(error.name,error.message)
   }
-  if (!Recognition) return failed()
-  playback++
-  window.speechSynthesis?.cancel()
-  const session = recognition = new Recognition()
-  session.lang = locale()
-  session.maxAlternatives = 4
-  session.onresult = event => {
-    if (session !== recognition) return
-    const n = Array.from(event.results[0], a => parseNumber(a.transcript,de)).find(v => v != null)
-    recognition = null
-    $('#mic').classList.remove('active')
-    if (n == null) $('#message').textContent = invalid()
-    else show(n)
-  }
-  session.onerror = session.onend = () => { if (recognition === session) failed() }
-  $('#mic').classList.add('active')
-  $('#message').textContent = t('Listening…','Ich höre zu…')
-  try { session.start() } catch { failed() }
 }
 window.addEventListener('resize',layout)
 document.fonts.ready.then(layout)
