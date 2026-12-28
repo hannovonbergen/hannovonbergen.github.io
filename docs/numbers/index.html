@@ -6,13 +6,14 @@
   <title>Number blocks</title>
   <link rel="icon" href="../sprout.svg">
   <link rel="stylesheet" href="../type.css">
-  <link rel="stylesheet" href="style.css?v=zoom2">
+  <link rel="stylesheet" href="style.css?v=build1">
   <script defer src="words.js"></script>
-  <script defer src="blocks.js?v=zoom2"></script>
-  <script defer src="views.js?v=zoom2"></script>
-  <script defer src="plane.js?v=zoom2"></script>
-  <script defer src="camera.js?v=zoom2"></script>
-  <script defer src="app.js?v=zoom2"></script>
+  <script defer src="blocks.js?v=build1"></script>
+  <script defer src="views.js?v=build1"></script>
+  <script defer src="plane.js?v=build1"></script>
+  <script defer src="camera.js?v=build1"></script>
+  <script defer src="build.js?v=build1"></script>
+  <script defer src="app.js?v=build1"></script>
 </head>
 <body>
   <main>
@@ -33,10 +34,17 @@
       <button id="near">+</button>
       <button id="all">↶</button>
     </div>
+    <div id="transport" hidden>
+      <button id="pause"></button>
+      <input id="progress" type="range" min="0" max="1" value="0" step="any">
+      <button id="speed">1×</button>
+      <button id="replay">↶</button>
+    </div>
     <footer>
       <button data-view="blocks"><svg viewBox="0 0 24 24"><path d="M2 7 12 2l10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10"/></svg><span></span></button>
       <button data-view="dots"><svg viewBox="0 0 24 24" fill="currentColor"><path stroke-width="5" d="M5 5h0m7 0h0m7 0h0M5 12h0m7 0h0m7 0h0M5 19h0m7 0h0m7 0h0"/></svg><span></span></button>
       <button data-view="beads"><svg viewBox="0 0 24 24"><path d="M5 3v18M12 3v18M19 3v18"/><g fill="currentColor"><circle cx="5" cy="8" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="10" r="2"/></g></svg><span></span></button>
+      <button data-view="build"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 20v-6h6v6m4 0V10h6v10M5 10V3l6 3.5Z"/></svg><span></span></button>
       <button id="random"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path stroke-width="3.5" d="M7 7h0m10 0h0m-5 5h0M7 17h0m10 0h0"/></svg></button>
       <button id="plus">+1</button>
 

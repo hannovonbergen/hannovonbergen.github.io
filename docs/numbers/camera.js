@@ -15,6 +15,7 @@ prepareRenderer()
 viewport.addEventListener('webglcontextlost',event=>{
   event.preventDefault()
   cancelAnimationFrame(animation)
+  scene?.dispose?.()
   gpu=scene=null
 })
 viewport.addEventListener('webglcontextrestored',()=>{
@@ -31,6 +32,7 @@ function cameraResize() {
   if (!w || !h) return
   scene.frame(w,h,zoom)
   gpu.draw(w,h,view==='dots')
+  if (view==='build') return
   zoomSlider.max=scene.max
   zoomSlider.value=zoom
   document.querySelector('#far').disabled=zoom<=0
@@ -41,6 +43,8 @@ function cameraResize() {
 
 function mountCamera(n) {
   cancelAnimationFrame(animation)
+  scene?.dispose?.()
+  document.querySelector('#transport').hidden=true
   pointers.clear()
   scene=null
   zoom=goal=0
@@ -52,6 +56,12 @@ function mountCamera(n) {
     return
   }
   stage.append(viewport)
+  if (view==='build') {
+    label(viewport,t('Growing pile of 1 cm blocks','Wachsender Stapel aus 1-cm-Würfeln'))
+    viewport.style.cursor='pointer'
+    scene=buildScene(n,gpu)
+    return
+  }
   scene=view==='dots'?dotScene(n,gpu):blockScene(n,gpu)
   label(viewport,t('Tap, scroll or pinch to zoom','Tippen, scrollen oder mit zwei Fingern zoomen'))
   zoomSlider.max=scene.max
@@ -94,6 +104,10 @@ document.querySelector('#far').onclick=()=>glide(Math.ceil(goal)-1)
 document.querySelector('#all').onclick=()=>glide(0)
 zoomSlider.oninput=()=>seek(+zoomSlider.value)
 viewport.onkeydown=e=>{
+  if (view==='build') {
+    if (['Enter',' '].includes(e.key)) { e.preventDefault(); scene.toggle() }
+    return
+  }
   if (['Enter','+','ArrowUp'].includes(e.key)) glide(Math.floor(goal)+1)
   else if (['-','ArrowDown'].includes(e.key)) glide(Math.ceil(goal)-1)
   else if (e.key==='Home') glide(0)
@@ -101,6 +115,7 @@ viewport.onkeydown=e=>{
   e.preventDefault()
 }
 viewport.onwheel=e=>{
+  if (view==='build') return
   e.preventDefault()
   if (!zoom) {
     const rect=viewport.getBoundingClientRect()
@@ -116,6 +131,7 @@ function separation() {
 }
 viewport.onpointerdown=e=>{
   if (e.button!==0) return
+  if (view==='build') { scene.toggle(); return }
   cancelAnimationFrame(animation)
   goal=zoom
   viewport.setPointerCapture(e.pointerId)

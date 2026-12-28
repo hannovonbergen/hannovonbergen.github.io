@@ -84,3 +84,19 @@ footer [aria-pressed=true] { background:linear-gradient(#99ffdd,#50d1af); color:
 #zoom button { flex:none; width:38px; height:38px; background:#0b453fa6; box-shadow:inset 0 2px 3px #00242066; font-size:26px }
 #depth { margin:0; border:none; accent-color:#ffc557; padding:0; min-width:0; cursor:ew-resize }
 #stage { min-height:110px }
+#stage.build { display:block }
+#stage.build canvas { height:calc(100% - 46px); filter:drop-shadow(0 5px 3px #001c1744) }
+#transport:not([hidden]) { display:flex; align-items:center; gap:9px; width:min(440px,93%); margin:1vh 0 2vh }
+#transport button { flex:none; width:42px; height:40px; background:#0b453fa6; box-shadow:inset 0 2px 3px #00242066; font-size:21px }
+#transport #pause { color:#60371d; background:linear-gradient(#ffeb82,#ffb932); box-shadow:0 3px #bc7633 }
+#progress { margin:0; border:none; accent-color:#ffc557; padding:0; min-width:0; cursor:ew-resize }
+#comparison { pointer-events:none; position:absolute; transform:translate(-50%,-100%); filter:drop-shadow(0 4px 2px #09282280); fill:none; stroke:none }
+#buildInfo { display:grid; grid-template-columns:36% 64%; align-items:center; text-align:center; font-size:clamp(14px,2.1vh,20px); height:46px; text-shadow:0 2px #0e4b40 }
+#buildInfo small { display:block; font-size:.86em; color:#d5eee0 }
+#total { color:#ffdf88; font-size:1.2em; font-variant-numeric:tabular-nums }
+@media(max-width:780px) {
+  footer { width:100%; justify-content:center; gap:1.3vw }
+  footer button,footer [data-view] { width:14vw; font-size:clamp(11px,3.2vw,17px); height:54px }
+  footer #plus,footer #random { width:12vw; font-size:20px }
+}
+#buildInfo i { display:inline-block; width:.8em; height:.8em; border-radius:2px; box-shadow:inset -2px -2px 0 #0003,inset 1px 1px #fff8 }

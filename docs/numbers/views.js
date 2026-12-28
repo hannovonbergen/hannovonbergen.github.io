@@ -3,7 +3,7 @@ const viewButtons = [...document.querySelectorAll('[data-view]')]
 
 
 function updateViews() {
-  const names = [t('Blocks','Blöcke'),t('Dots','Punkte'),t('Beads','Perlen')]
+  const names = [t('Blocks','Blöcke'),t('Dots','Punkte'),t('Beads','Perlen'),t('Build','Bauen')]
   viewButtons.forEach((button,i) => {
     button.querySelector('span').textContent = names[i]
     button.setAttribute('aria-pressed',view === button.dataset.view)
