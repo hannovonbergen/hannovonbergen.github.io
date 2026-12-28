@@ -66,7 +66,7 @@ function mix(a, b) {
 
 const $ = selector => document.querySelector(selector)
 const speech = window.SpeechSynthesisUtterance && window.speechSynthesis
-let sound = !!speech
+let sound = true
 
 const voiceMenu = $('#voice')
 const locale = () => t('en-US', 'de-DE')
@@ -74,17 +74,20 @@ const voiceKey = () => 'mixer-voice-' + locale()
 let voices = []
 
 function refreshVoices() {
-  if (!speech) return
   const lang = locale().slice(0, 2)
   const tag = voice => voice.lang.replace('_', '-').toLowerCase()
   function rank(voice) {
-    const quality = /premium|natural|neural/i.test(voice.name) ? 6 :
-      /enhanced|erweitert|google/i.test(voice.name) ? 4 : 0
-    return quality + 2 * (tag(voice) === locale().toLowerCase()) + Number(!!voice.default)
+    if (/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Trinoids|Whisper|Wobble|Zarvox)\b/i.test(voice.name)) return -100
+    const quality = /premium|natural|neural/i.test(voice.name) ? 20 :
+      /enhanced|erweitert|google/i.test(voice.name) ? 12 : 0
+    const preference = /^(Daniel|Anna)\b/i.test(voice.name) ? -5 :
+      /^(Samantha|Flo|Sandy)\b/i.test(voice.name) ? 3 : 0
+    return quality + preference + 2 * (tag(voice) === locale().toLowerCase()) + Number(!!voice.default)
   }
-  voices = speech.getVoices().filter(v => tag(v).split('-')[0] === lang)
+  voices = (speech?.getVoices() || []).filter(v => tag(v).split('-')[0] === lang)
     .sort((a, b) => rank(b) - rank(a))
-  voiceMenu.replaceChildren(new Option(t('Automatic', 'Automatisch'), ''))
+  const automatic = t('Automatic', 'Automatisch') + (voices.length ? ' · ' + voices[0].name : '')
+  voiceMenu.replaceChildren(new Option(canPlayClips ? t('AI voice · Color recordings', 'KI-Stimme · Farbaufnahmen') : automatic, ''))
   for (const voice of voices) {
     voiceMenu.add(new Option(voice.name + ' (' + voice.lang + ')', voice.voiceURI))
   }
@@ -94,9 +97,42 @@ function refreshVoices() {
   } catch { /* Storage can be disabled. */ }
 }
 
-function speak(text) {
-  if (!sound || !text) return
-  speech.cancel()
+// Keep one player so the next tap can interrupt a sentence immediately.
+const player = new Audio()
+const canPlayClips = !!player.canPlayType('audio/ogg; codecs=opus')
+function stopSpeaking() {
+  speech?.cancel()
+  player.onended = player.onerror = null
+  player.pause()
+}
+
+function speak(...words) {
+  if (!sound || !words.length) return
+  const text = words.join(' ') + (words.length > 1 ? '.' : '')
+  stopSpeaking()
+  if (!voiceMenu.value && canPlayClips) {
+    const next = () => {
+      if (!words.length) return
+      const slug = words.shift().toLowerCase().replace('ß', 'ss').normalize('NFD')
+        .replace(/ /g, '-').replace(/[^a-z-]/g, '')
+      player.src = t('en/', 'de/') + slug + '.opus'
+      player.play().catch(error => {
+        if (error.name !== 'AbortError' && player.onended === next) player.onerror?.()
+      })
+    }
+    player.onended = next
+    player.onerror = () => {
+      stopSpeaking()
+      speakWithDevice(text)
+    }
+    next()
+  } else {
+    speakWithDevice(text)
+  }
+}
+
+function speakWithDevice(text) {
+  if (!speech) return
   const utterance = new SpeechSynthesisUtterance(text)
   const voice = voices.find(v => v.voiceURI === voiceMenu.value) || voices[0]
   if (voice) utterance.voice = voice
@@ -105,9 +141,8 @@ function speak(text) {
   speech.speak(utterance)
 }
 
-$('#voices').hidden = !speech
 speech?.addEventListener('voiceschanged', refreshVoices)
-$('#preview').onclick = () => speak(t('Yellow and blue make green.', 'Gelb und Blau ergeben Grün.'))
+$('#preview').onclick = () => speakRecipe(t('Yellow', 'Gelb'), t('Blue', 'Blau'), t('Green', 'Grün'))
 voiceMenu.onchange = () => {
   try { localStorage.setItem(voiceKey(), voiceMenu.value) } catch { /* Optional preference */ }
   $('#preview').click()
@@ -126,18 +161,21 @@ function sample(slot) {
 function show(button, value, label, light = value?.light) {
   const pot = button.querySelector('.pot')
   pot.classList.toggle('empty', !value)
-  pot.classList.toggle('lit', !!light)
   pot.querySelector('use').setAttribute('href', light ? '#stage' : '#can')
   pot.style.setProperty('--color', value ? cssColor(value.rgb) : '#ddd7ca')
   const name = button.querySelector('.name')
   name.textContent = label
-  if (value && sound) name.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#sound"/></svg>')
+  if (value && sound && !$('#speaker').disabled) name.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#sound"/></svg>')
 }
 
 function speakMix() {
   const [a, b] = slots.map(slot => closest(sample(slot).rgb))
   const c = closest(result.rgb)
-  speak(t(a + ' and ' + b + ' make ' + c + '.', a + ' und ' + b + ' ergeben ' + c + '.'))
+  speakRecipe(a, b, c)
+}
+
+function speakRecipe(a, b, c) {
+  speak(a, t('and', 'und'), b, t('make', 'ergeben'), c)
 }
 
 const cssColor = color => 'rgb(' + color.join(',') + ')'
@@ -222,8 +260,10 @@ function translate() {
   $('.languages').ariaLabel = t('Language', 'Sprache')
   languages.forEach((button, i) => button.ariaPressed = String(i === language))
   const speaker = $('#speaker')
-  speaker.disabled = !speech
-  speaker.ariaLabel = speaker.title = speech ? t('Read colors aloud', 'Farben vorlesen') :
+  const available = speech || canPlayClips
+  speaker.disabled = !available
+  $('#voices').hidden = !available
+  speaker.ariaLabel = speaker.title = available ? t('Read colors aloud', 'Farben vorlesen') :
     t('Speech unavailable', 'Sprachausgabe nicht verfügbar')
   $('.tray').ariaLabel = t('Colors', 'Farben')
   $('.palettes').ariaLabel = t('Color palettes', 'Farbpaletten')
@@ -235,7 +275,7 @@ function translate() {
 function render() {
   $('#preview').disabled = !sound
   $('#speaker').ariaPressed = String(sound)
-  speech?.cancel()
+  stopSpeaking()
   const values = slots.map(sample)
   terms.forEach((term, i) => {
     const button = term.querySelector('.pick')
@@ -258,7 +298,7 @@ function render() {
   const label = result ? closest(result.rgb) : t('Your mix', 'Dein Mix')
   show($('#say'), result, label)
   $('#reuse').disabled = !result
-  $('#say').disabled = !result || !sound
+  $('#say').disabled = !result || !sound || $('#speaker').disabled
   $('#say').ariaLabel = result ? label + ', ' + (result.light ? t('light', 'Licht') : t('paint', 'Farbe')) : label
 }
 

@@ -6,9 +6,9 @@
   <title>Color mixer</title>
   <link rel="icon" href="../sprout.svg">
   <link rel="stylesheet" href="../type.css">
-  <link rel="stylesheet" href="style.css?v=rotate1">
-  <script defer src="names.js?v=pots2"></script>
-  <script defer src="app.js?v=pots2"></script>
+  <link rel="stylesheet" href="style.css?v=beam1">
+  <script defer src="names.js?v=70"></script>
+  <script defer src="app.js?v=bilingual70"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -28,10 +28,16 @@
       <linearGradient id="steel" x2=".3" y2="1">
         <stop stop-color="#677383"/><stop offset=".48" stop-color="#343c48"/><stop offset="1" stop-color="#151921"/>
       </linearGradient>
-      <radialGradient id="glass" cx=".42" cy=".4" r=".65">
-        <stop stop-color="white" stop-opacity=".55"/><stop offset=".65" stop-color="white" stop-opacity="0"/>
-        <stop offset="1" stop-opacity=".36"/>
-      </radialGradient>
+      <linearGradient id="beam" x1="0" x2="0.35" y2="1">
+        <stop stop-color="white" stop-opacity=".96"/>
+        <stop offset="1" stop-color="white" stop-opacity=".42"/>
+      </linearGradient>
+      <mask id="fade"><rect width="200" height="200" fill="url(#beam)"/></mask>
+      <linearGradient id="barrel" x2="1" y2="0">
+        <stop stop-color="#161b26"/><stop offset=".35" stop-color="#495362"/>
+        <stop offset=".65" stop-color="#657180"/><stop offset=".8" stop-color="#363e49"/>
+        <stop offset="1" stop-color="#171a22"/>
+      </linearGradient>
       <symbol id="can" viewBox="0 0 200 200" stroke="none">
         <ellipse cx="103" cy="173" rx="74" ry="15" fill="#57391c" opacity=".14"/>
         <path d="M27 58h146v99c0 36-146 36-146 0Z" fill="url(#tin)" stroke="#737e86" stroke-width="2"/>
@@ -49,25 +55,25 @@
         <path d="M97 68q26 2 47-8" stroke="#fff" opacity=".4" stroke-width="4" fill="none"/>
       </symbol>
       <symbol id="stage" viewBox="0 0 200 200" stroke="none">
-        <ellipse cx="100" cy="186" rx="62" ry="8" fill="#57391c" opacity=".16"/>
-        <path d="M100 149v32m-36 3h72" stroke="#282d36" stroke-width="13"/>
-        <path d="M23 88v22q0 52 77 52t77-52V88" stroke="#4a505b" stroke-width="10" fill="none"/>
-        <g fill="url(#steel)" stroke="#191d25" stroke-width="3" stroke-linejoin="round">
-          <circle cx="100" cy="89" r="72"/>
-          <path d="M58 44 43 12Q100 0 157 12L142 44Z"/>
-          <path d="M55 137 42 165Q100 178 158 165L145 137Z"/>
-          <path d="M50 46 12 30Q1 90 12 148L50 132Z"/>
-          <path d="M150 46 188 30Q199 90 188 148L150 132Z"/>
-          <circle cx="100" cy="89" r="61"/>
+        <ellipse cx="106" cy="166" rx="89" ry="25" fill="#252436" opacity=".17"/>
+        <path d="M47 69 96 48 190 163Q122 206 25 166Z" fill="currentColor" mask="url(#fade)" stroke="#443c491a" stroke-width="2"/>
+        <path d="M64 65 83 56 152 165H58Z" fill="white" opacity=".15"/>
+        <ellipse cx="107" cy="165" rx="82" ry="22" fill="currentColor" stroke="#382f4330" stroke-width="2"/>
+        <ellipse cx="102" cy="162" rx="65" ry="14" fill="white" opacity=".13"/>
+        <path d="M53 167q22 9 59 7" fill="none" stroke="#ffffff99" stroke-width="4"/>
+        <g transform="translate(59 40) rotate(-27)" stroke="#151b24" stroke-width="3">
+          <rect x="-25" y="-29" width="50" height="52" rx="9" fill="url(#barrel)"/>
+          <path d="M-19-20h36m-36 7h36m-36 7h36" stroke-width="4"/>
+          <rect x="-32" y="1" width="64" height="29" rx="5" fill="url(#barrel)"/>
+          <path d="M-29 28-46 51-22 41ZM29 28 46 51 22 41Z" fill="url(#steel)"/>
+          <ellipse cy="31" rx="30" ry="8" fill="currentColor"/>
+          <path d="M-17 32h33" stroke="white" opacity=".65"/>
+          <path d="M-32 19h64l5 8h-74Z" fill="url(#steel)"/>
         </g>
-        <path d="M51 15Q100 6 149 15M16 39q-8 43-2 90" fill="none" stroke="#929daa" stroke-width="3"/>
-        <circle cx="100" cy="89" r="54" fill="currentColor" stroke="#0f1218" stroke-width="5"/>
-        <circle cx="100" cy="89" r="52" fill="url(#glass)"/>
-        <g stroke="white" opacity=".27" stroke-width="2">
-          <circle cx="100" cy="89" r="44"/><circle cx="100" cy="89" r="35"/>
-          <circle cx="100" cy="89" r="26"/><circle cx="100" cy="89" r="17"/>
-        </g>
-        <path d="M65 72q8-17 28-21" stroke="white" opacity=".8" stroke-width="7" fill="none"/>
+        <path d="M32 51Q13 4 54 6H89" fill="none" stroke="#343c48" stroke-width="7"/>
+        <circle cx="32" cy="51" r="8" fill="url(#tin)" stroke="#232734" stroke-width="3"/>
+        <circle cx="32" cy="51" r="3" fill="#474c56"/>
+        <rect x="76" y="2" width="21" height="11" rx="3" fill="url(#steel)"/>
       </symbol>
     </defs>
   </svg>
