@@ -1,6 +1,6 @@
 // Fixed steps make pause, replay and scrubbing independent of display refresh.
 // Lengths are centimetres. Gravity is slowed to make the impacts visible.
-const cubeLimit=48, heapStart=280, heapOnly=650
+const cubeLimit=120, heapStart=950, heapOnly=1800
 const quantityAt=t=>t<=0 ? 0 : t<=3.8 ? t/.38 : 10**(t<=12 ? 1+(t-3.8)/4.1 : 3+(t-12)/2.45)
 const timeAt=n=>n<=10 ? .38*n : 3.8+4.1*Math.min(Math.log10(n)-1,2)+2.45*Math.max(Math.log10(n)-3,0)
 
@@ -29,10 +29,13 @@ function pouring(target) {
   }
   function release() {
     const i=bodies.length
-    const b=new Body({mass:1,shape:side,linearDamping:.28,angularDamping:.55,
+    const b=new Body({mass:1,shape:side,linearDamping:.45,angularDamping:.55,
       sleepSpeedLimit:.18,sleepTimeLimit:.45})
-    const lane=i%3-1
-    b.position.set(lane*.72+random()*.45,4.4+.9*Math.cbrt(i),((i*2)%5-2)*.46)
+    // Widen the inlet as the rate increases so new cubes don't overlap
+    // and launch their neighbours out of the scene.
+    const spacing=1.25+.39*smooth(i/55)
+    b.position.set((i%3-1)*spacing+random()*.12,4.4+.9*Math.cbrt(i),
+      (Math.floor(i/3)%3-1)*spacing)
     b.velocity.set(random()*1.9-.95,-1.7,random()*1.7-.85)
     b.quaternion.setFromEuler(random(),random()*3,random())
     b.angularVelocity.set(random()*5-2.5,random()*4-2,random()*6-3)

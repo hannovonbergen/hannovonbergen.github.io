@@ -14,13 +14,13 @@ function pileRenderer(gl) {
     layout(location=0) in vec3 position;
     layout(location=1) in vec3 tint;
     layout(location=2) in vec3 detail;
-    uniform vec3 screen;
+    uniform vec4 screen;
     out vec3 color;
     out vec2 uv;
     flat out float kind;
     void main() {
       vec3 p=position;
-      gl_Position=vec4(.34+2.*p.x/screen.x, -.58+2.*(.949*p.y-.315*p.z)/screen.y,
+      gl_Position=vec4(screen.w+2.*p.x/screen.x, -.58+2.*(.949*p.y-.315*p.z)/screen.y,
         -(.949*p.z+.315*p.y)/(4.*screen.x),1.);
       gl_PointSize=detail.z*screen.z;
       color=tint;
@@ -121,7 +121,7 @@ function pileRenderer(gl) {
   function particle(x,y,z,diameter,c) {
     vertex(x,y,z,c,0,0,Math.max(1.3,diameter))
   }
-  function draw(w,h,objects,scale,radius,blend,stream) {
+  function draw(w,h,objects,scale,radius,blend,center,stream) {
     const dpr=Math.min(2,devicePixelRatio)
     if(gl.canvas.width!==Math.round(w*dpr)) gl.canvas.width=Math.round(w*dpr)
     if(gl.canvas.height!==Math.round(h*dpr)) gl.canvas.height=Math.round(h*dpr)
@@ -129,7 +129,7 @@ function pileRenderer(gl) {
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     gl.useProgram(program)
     gl.bindVertexArray(vao)
-    gl.uniform3f(screen,w,h,dpr)
+    gl.uniform4f(screen,w,h,dpr,2*center/w-1)
     length=0
     const {bodies,grains}=objects
     if(radius) shadow(0,0,radius*1.6)

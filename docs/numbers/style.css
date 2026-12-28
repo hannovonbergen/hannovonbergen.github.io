@@ -90,8 +90,19 @@ footer [aria-pressed=true] { background:linear-gradient(#99ffdd,#50d1af); color:
 #transport button { flex:none; width:42px; height:40px; background:#0b453fa6; box-shadow:inset 0 2px 3px #00242066; font-size:21px }
 #transport #pause { color:#60371d; background:linear-gradient(#ffeb82,#ffb932); box-shadow:0 3px #bc7633 }
 #progress { margin:0; border:none; accent-color:#ffc557; padding:0; min-width:0; cursor:ew-resize }
-#comparison { pointer-events:none; position:absolute; transform:translate(-50%,-100%); filter:drop-shadow(0 4px 2px #09282280); fill:none; stroke:none }
-#buildInfo { display:grid; grid-template-columns:36% 64%; align-items:center; text-align:center; font-size:clamp(14px,2.1vh,20px); height:46px; text-shadow:0 2px #0e4b40 }
+#comparison { pointer-events:none; position:absolute; inset:0 }
+#comparison::before {
+  content:""; position:absolute; left:3%; right:3%; top:var(--floor); height:14%;
+  transform:translateY(-46%); background:radial-gradient(ellipse,#082e2638,transparent 71%);
+}
+.reference { position:absolute; transform:translate(-50%,-100%) }
+.reference svg { display:block; width:100%; height:100%; fill:none; stroke:none; filter:drop-shadow(0 2px 1px #09282280) }
+.reference::before {
+  content:""; position:absolute; bottom:-5%; left:50%; transform:translateX(-50%);
+  width:calc(var(--foot)*1.25); height:11%; background:radial-gradient(ellipse,#031e1b8c,transparent 70%);
+}
+#buildInfo>div:first-child>div,#buildInfo>div:last-child { position:absolute; top:50%; transform:translate(-50%,-50%); white-space:nowrap }
+#buildInfo { position:relative; display:flex; align-items:center; text-align:center; font-size:clamp(14px,2.1vh,20px); height:46px; text-shadow:0 2px #0e4b40 }
 #buildInfo small { display:block; font-size:.86em; color:#d5eee0 }
 #total { color:#ffdf88; font-size:1.2em; font-variant-numeric:tabular-nums }
 @media(max-width:780px) {
