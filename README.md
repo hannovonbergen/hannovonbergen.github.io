@@ -1,4 +1,4 @@
-# Project garden
+# Selected projects
 
 GitHub Pages publishes `docs/` from `main` to https://hannovonbergen.github.io/.
 

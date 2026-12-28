@@ -3,7 +3,7 @@
 body {
   margin: 0;
   color: #242135;
-  font: 500 1.2rem/1.45 Fredoka, sans-serif;
+  font: 400 1.1rem/1.5 system-ui, sans-serif;
   display: grid;
   place-items: center;
   min-height: 100svh;
@@ -11,7 +11,7 @@ body {
 }
 main { width: min(100%, 700px); min-width: 0 }
 h1 { margin: 1.8rem 0 .6rem; font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.1 }
-a { color: inherit; display: inline-block; padding-block: .6rem }
+a { color: inherit; font: 500 .95rem system-ui; display: inline-block; padding-block: .6rem }
 #numbers { background: #fbefce }
 #walk { background: #e9f1e4 }
 p { margin: .5rem 0 1.2rem }
@@ -43,11 +43,10 @@ button:hover, button:active { background: #347952 }
 #result { text-align: center; min-height: 1.5em }
 
 button, canvas, #dots, .mix b {
-  border: 3px solid #242135;
-  box-shadow: 3px 4px #242135;
+  border: 1px solid #172f2b33;
 }
-button { font: 600 1.2rem Fredoka, sans-serif; padding: .6em 1em }
-button:active { transform: translate(2px, 3px); box-shadow: 1px 1px #242135 }
+button { font: 550 1.1rem system-ui, sans-serif; padding: .6em 1em }
+button:active { transform: translateY(1px) }
 #colors { background: #fae7f2; text-align: center }
 .palette, .mix { display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap }
 .palette button { color: #242135; background: var(--paint); padding: .6em }
@@ -67,3 +66,9 @@ button:active { transform: translate(2px, 3px); box-shadow: 1px 1px #242135 }
   body { padding-block: 1rem }
   canvas { max-height: 43vh; object-fit: contain }
 }
+#numbers, #colors { font-family: Fredoka, sans-serif; font-size: 1.2rem }
+#walk h1 { font-family: Georgia, serif; font-weight: normal; letter-spacing: -.045em }
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: enter .22s ease-out }
+}
+@keyframes enter { from { opacity: .6; transform: translateY(6px) } }

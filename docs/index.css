@@ -1,0 +1,55 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #fafaf6;
+  color: #172f2b;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+main { width: min(90%, 1000px); margin: clamp(2rem, 9vh, 7rem) auto }
+header, a { display: flex; align-items: center; justify-content: space-between }
+header { margin-bottom: clamp(2rem, 7vh, 5rem) }
+h1 { margin: 0; font: normal clamp(2rem, 7.7vw, 5.6rem)/1.1 Georgia, serif; letter-spacing: -.06em }
+header svg { width: 16% }
+section {
+  border-top: 1px solid #bec9c1;
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  padding: .5rem 0;
+}
+section:last-child { border-bottom: 1px solid #bec9c1 }
+h2 {
+  margin: 0;
+  align-self: start;
+  padding-top: 2.7rem;
+  font: 550 .92rem/1.4 system-ui, sans-serif;
+  color: #416458;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+  gap: clamp(.85rem, 2vw, 1.65rem);
+  padding: 1.25rem 0;
+  font-weight: 550;
+  font-size: 1.35rem;
+  letter-spacing: -.035em;
+}
+a + a { border-top: 1px solid #dde4de }
+a svg { width: 6rem; border-radius: 9px; flex: none }
+span { flex: 1 }
+small { display: block; font-size: .96rem; font-weight: 400; letter-spacing: 0; color: #50615d; margin-top: .2rem }
+a::after { content: '→'; font-weight: 400; font-size: 1.5rem }
+a[href^="https"]::after { content: '↗' }
+a:is(:hover,:focus-visible) { color: #107052 }
+a:is(:hover,:focus-visible) svg { transform: translateY(-3px) }
+@media (prefers-reduced-motion: no-preference) {
+  a svg { transition: transform .18s }
+  main { animation: enter .22s ease-out }
+}
+@media (max-width: 760px) {
+  section { display: block; padding: 1.1rem 0 .4rem }
+  h2 { padding: 0; font-size: .84rem }
+  a { font-size: 1.1rem; padding: 1rem 0 }
+  a svg { width: 17vw; max-width: 5rem }
+  small { font-size: .875rem }
+}
+@keyframes enter { from { opacity: .6; transform: translateY(6px) } }
