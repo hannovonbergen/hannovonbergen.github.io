@@ -3,30 +3,58 @@ body {
   margin: 0;
   color: #093e31;
   font: 1rem/1.45 system-ui, sans-serif;
-  background:
-    radial-gradient(#116e4412 1px, transparent 1px) center / 22px 22px,
-    radial-gradient(ellipse at 50% 40%, #edfff2, transparent 70%),
-    linear-gradient(125deg, #c0efda, #d6f7ce 55%, #a5e5cf);
+  background: #cff3dc;
   min-height: 100svh;
 }
 body::before, body::after {
   content: "";
   position: fixed;
-  width: clamp(450px, 71vw, 1250px);
-  aspect-ratio: 1;
-  background: url(contours.svg) center / contain no-repeat;
-  opacity: .16;
+  inset: -12%;
   pointer-events: none;
   z-index: -1;
 }
-body::before { top: 0; left: 0; translate: -53% -52% }
-body::after { bottom: 0; right: 0; translate: 50% 52%; rotate: 175deg }
+body::before {
+  background:
+    radial-gradient(ellipse at 68% 28%, #f6ffd1, transparent 43%),
+    radial-gradient(ellipse at 16% 85%, #9de8ad, transparent 48%),
+    radial-gradient(ellipse at 8% 12%, #93e2dc, transparent 44%),
+    radial-gradient(ellipse at 97% 89%, #75d7c7, transparent 48%),
+    #d7f8e4;
+}
+body::after {
+  --beam: #ffffddad, #fffedc58 42%, transparent 76%;
+  background:
+    radial-gradient(ellipse 9vmax 9.6vmax at 16% 20%, var(--beam)),
+    radial-gradient(ellipse 5vmax 5.6vmax at 24% 14%, var(--beam)),
+    radial-gradient(ellipse 6vmax 8.0vmax at 28% 27%, var(--beam)),
+    radial-gradient(ellipse 4vmax 4.0vmax at 21% 33%, var(--beam)),
+    radial-gradient(ellipse 12vmax 7.2vmax at 79% 19%, var(--beam)),
+    radial-gradient(ellipse 5vmax 6.4vmax at 88% 30%, var(--beam)),
+    radial-gradient(ellipse 7vmax 8.0vmax at 75% 69%, var(--beam)),
+    radial-gradient(ellipse 10vmax 9.6vmax at 84% 78%, var(--beam)),
+    radial-gradient(ellipse 5vmax 4.8vmax at 70% 81%, var(--beam)),
+    radial-gradient(ellipse 12vmax 6.4vmax at 27% 75%, var(--beam)),
+    radial-gradient(ellipse 5vmax 4.8vmax at 18% 82%, var(--beam));
+}
+main::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(#116e4412 1px, transparent 1px) center / 22px 22px;
+  z-index: -1;
+}
 @media (prefers-reduced-motion: no-preference) {
-  body::before { animation: drift 21s ease-in-out infinite alternate }
-  body::after { animation: drift 26s -12s ease-in-out infinite alternate-reverse }
-  @keyframes drift {
-    from { transform: rotate(-12deg) scale(.96) }
-    to { transform: rotate(13deg) scale(1.12) }
+  body::before { animation: light 19s ease-in-out infinite alternate }
+  body::after { animation: sunlight 11s -4s ease-in-out infinite alternate }
+  @keyframes light {
+    from { transform: translate(-6%, -4%) rotate(-3deg) }
+    to { transform: translate(6%, 4%) rotate(3deg) }
+  }
+  @keyframes sunlight {
+    0% { transform: translate(-2%, 1%) scale(1.05); opacity: .48 }
+    48% { transform: translate(1%, -2%); opacity: .85 }
+    100% { transform: translate(3%, 2%) scale(1.04); opacity: .58 }
   }
 }
 main { width: min(94%, 1080px); margin: auto; padding: clamp(2rem, 11svh, 8rem) 0 4rem }

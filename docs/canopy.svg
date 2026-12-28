@@ -1,4 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tree { animation: breeze 6s ease-in-out infinite alternate }
+      svg > g:nth-of-type(3) .tree { animation-delay: -1s }
+      svg > g:nth-of-type(4) .tree { animation-delay: -3s }
+      svg > g:nth-of-type(5) .tree { animation-delay: -2s }
+      svg > g:last-child .tree { animation-delay: -1.5s; animation-duration: 7s }
+      @keyframes breeze {
+        0% { transform: skewX(1deg) }
+        55% { transform: skewX(-.6deg) }
+        75% { transform: skewX(-.35deg) }
+        100% { transform: skewX(-1.3deg) }
+      }
+    }
+  </style>
   <defs>
     <g id="pine">
       <path d="M0-174 47-91H28L63-27H-63L-28-91H-47Z"/>
@@ -16,9 +31,9 @@
     <path d="M74 165v22q0 17 17 17h110q39 0 39 39v27M153 190q0 14 14 14M240 245q0-26 26-26h123q17 0 17-17v-31M328 197q0 22-22 22"/>
     <path d="M107 53q9 0 14 8 5-8 14-8M129 16q7 0 10 6 4-6 10-6M387 73q7 0 11 7 4-7 11-7"/>
   </g>
-  <use href="#birch" fill="#f39459" transform="translate(74 180) scale(.66)"/>
-  <use href="#pine" fill="#3ba7ad" transform="translate(153 192) scale(.87)"/>
-  <use href="#pine" fill="#90be48" transform="translate(406 188) scale(.55)"/>
-  <use href="#birch" fill="#5bbf84" transform="translate(328 198) scale(.9)"/>
-  <use href="#pine" fill="#198661" transform="translate(240 245) scale(1.3)"/>
+  <g transform="translate(74 180) scale(.66)"><use class="tree" href="#birch" fill="#f39459"/></g>
+  <g transform="translate(153 192) scale(.87)"><use class="tree" href="#pine" fill="#3ba7ad"/></g>
+  <g transform="translate(406 188) scale(.55)"><use class="tree" href="#pine" fill="#90be48"/></g>
+  <g transform="translate(328 198) scale(.9)"><use class="tree" href="#birch" fill="#5bbf84"/></g>
+  <g transform="translate(240 245) scale(1.3)"><use class="tree" href="#pine" fill="#198661"/></g>
 </svg>
