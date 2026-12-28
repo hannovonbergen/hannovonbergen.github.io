@@ -12,20 +12,10 @@ body {
 main { width: min(100%, 700px); min-width: 0 }
 h1 { margin: 1.8rem 0 .6rem; font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.1 }
 a { color: inherit; font: 500 .95rem system-ui; display: inline-block; padding-block: .6rem }
-#numbers { background: #fbefce }
 #walk { background: #e9f1e4 }
 p { margin: .5rem 0 1.2rem }
-#dots, canvas { display: block; width: 100%; border-radius: 18px }
-#dots {
-  height: clamp(150px, 30svh, 270px);
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  place-items: center;
-  background: #fffcf2;
-  padding: 2vh 15%;
-}
-i { height: min(80%, 11vw, 60px); aspect-ratio: 1; background: #df6437; border-radius: 50% }
-#choices, #controls { display: flex; justify-content: center; gap: .7rem; margin: 1.25rem 0 }
+canvas { display: block; width: 100%; border-radius: 18px }
+#controls { display: flex; justify-content: center; gap: .7rem; margin: 1.25rem 0 }
 button {
   background: #21573e;
   color: white;
@@ -40,9 +30,8 @@ button {
 }
 button:hover, button:active { background: #347952 }
 #controls button { touch-action: none }
-#result { text-align: center; min-height: 1.5em }
 
-button, canvas, #dots, .mix b {
+button, canvas, .mix b {
   border: 1px solid #172f2b33;
 }
 button { font: 550 1.1rem system-ui, sans-serif; padding: .6em 1em }
@@ -66,7 +55,7 @@ button:active { transform: translateY(1px) }
   body { padding-block: 1rem }
   canvas { max-height: 43vh; object-fit: contain }
 }
-#numbers, #colors { font-family: Fredoka, sans-serif; font-size: 1.2rem }
+#colors { font-family: Fredoka, sans-serif; font-size: 1.2rem }
 #walk h1 { font-family: Georgia, serif; font-weight: normal; letter-spacing: -.045em }
 @media (prefers-reduced-motion: no-preference) {
   main { animation: enter .22s ease-out }

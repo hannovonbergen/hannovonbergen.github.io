@@ -3,19 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Number intuition</title>
+  <title>Number blocks</title>
   <link rel="icon" href="../sprout.svg">
-  <link rel="stylesheet" href="../activity.css?v=3">
+  <link rel="stylesheet" href="../type.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="words.js"></script>
+  <script defer src="blocks.js"></script>
+  <script defer src="views.js"></script>
   <script defer src="app.js"></script>
 </head>
-<body id="numbers">
+<body>
   <main>
-    <a href="../">← All projects</a>
-    <h1>Number intuition</h1>
-    <p>How many dots can you spot?</p>
-    <div id="dots"></div>
-    <div id="choices" aria-label="Choose a number" role="group"></div>
-    <p id="result" role="status"></p>
+    <header>
+      <a href="../" id="home"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg></a>
+      <button id="mic"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button>
+      <div id="languages"><button lang="en">EN</button><button lang="de">DE</button></div>
+    </header>
+    <div id="readout">
+      <button id="say"><span></span><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="M16 9q3 3 0 6M19 5q7 7 0 14"/></svg></button>
+      <button id="edit"><svg viewBox="0 0 24 24"><path d="m3 21 5-1L21 7l-4-4L4 16ZM14 6l4 4M4 16l4 4"/></svg></button>
+    </div>
+    <div id="status" role="status"></div>
+    <section id="stage"></section>
+    <footer>
+      <button data-view="blocks"><svg viewBox="0 0 24 24"><path d="M2 7 12 2l10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10"/></svg><span></span></button>
+      <button data-view="dots"><svg viewBox="0 0 24 24" fill="currentColor"><path stroke-width="5" d="M5 5h0m7 0h0m7 0h0M5 12h0m7 0h0m7 0h0M5 19h0m7 0h0m7 0h0"/></svg><span></span></button>
+      <button data-view="beads"><svg viewBox="0 0 24 24"><path d="M5 3v18M12 3v18M19 3v18"/><g fill="currentColor"><circle cx="5" cy="8" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="10" r="2"/></g></svg><span></span></button>
+      <button id="random"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path stroke-width="3.5" d="M7 7h0m10 0h0m-5 5h0M7 17h0m10 0h0"/></svg></button>
+      <button id="plus">+1</button>
+
+    </footer>
   </main>
+  <dialog>
+    <form>
+      <label for="entry"></label>
+      <input id="entry" autocomplete="off" required>
+      <div id="error" role="alert"></div>
+      <button type="button" id="cancel">×</button>
+      <button id="ok">✓</button>
+    </form>
+  </dialog>
 </body>
 </html>
