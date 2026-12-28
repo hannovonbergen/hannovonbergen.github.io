@@ -53,7 +53,7 @@ function compact(value) {
 
 // Keep each field countable. Each zoom step opens a packet of 100,
 // with the exact leftover quantity available on its own button.
-function dots(n) {
+function renderDotField(n) {
   if (!n) {
     $('#message').textContent = t('No dots','Keine Punkte')
     return

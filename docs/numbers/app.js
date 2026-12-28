@@ -125,7 +125,7 @@ function render() {
   hint()
   stage.replaceChildren()
   stage.scrollTop = stage.scrollLeft = 0
-  if (view === 'dots') dots(n)
+  if (view === 'dots') renderDotField(n)
   else if (view === 'beads') beads(n)
   else if (trail.length && /^10+$/.test(String(n))) tile(String(n).length-2,10)
   else if (!n) stage.textContent = t('No blocks','Keine Blöcke')
