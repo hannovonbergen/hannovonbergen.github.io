@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color mixing · Project garden</title>
+  <link rel="icon" href="../sprout.svg">
+  <link rel="stylesheet" href="../activity.css">
+  <script defer src="app.js"></script>
+</head>
+<body id="colors">
+  <main>
+    <a href="../">← Project garden</a>
+    <h1>Color mixing</h1>
+    <p>Pick two paints. What color will they make?</p>
+    <div class="palette">
+      <button data-color="Red">Red</button>
+      <button data-color="Yellow">Yellow</button>
+      <button data-color="Blue">Blue</button>
+    </div>
+    <div class="mix" aria-hidden="true">
+      <b></b> + <b></b> = <b></b>
+    </div>
+    <p role="status" id="recipe">Choose your first paint.</p>
+    <button id="reset">Start over</button>
+  </main>
+</body>
+</html>

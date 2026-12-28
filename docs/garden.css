@@ -1,0 +1,88 @@
+@import url("type.css");
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: #242135;
+  font: 600 18px Fredoka, sans-serif;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: url(meadow.svg) center bottom / max(100%, 750px) auto no-repeat,
+              linear-gradient(#73c4fa, #d6f4ff 85%);
+  padding: 8vh 0 22vh;
+}
+.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+svg { stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+.sun { position: absolute; top: 6%; left: 7%; width: min(13vw, 155px); stroke-width: 5 }
+.cloud {
+  position: absolute;
+  right: 3%;
+  top: 14%;
+  width: 18vw;
+  height: 8vw;
+  background: url(cloud.svg) center / contain no-repeat;
+  animation: drift 12s ease-in-out infinite alternate;
+}
+.cloud:last-child { left: -5%; top: 49%; animation-delay: -7s }
+@keyframes drift { to { transform: translateX(3vw) } }
+main { position: relative; text-align: center; width: min(96%, 850px) }
+h1, a {
+  margin: 0;
+  color: white;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px #242135;
+  text-shadow: 2px 3px #242135;
+}
+h1 { font-size: clamp(2.4rem, 8vw, 6rem); letter-spacing: -.035em; line-height: 1.15; -webkit-text-stroke-width: .085em; text-shadow: .055em .075em #242135 }
+span { color: #c3ff8a }
+nav { display: grid; grid-template-columns: 2fr 1.5fr 1.5fr; margin-top: 6rem; position: relative }
+nav::before, nav::after, section::before { content: ""; position: absolute; border: 4px solid; z-index: -1 }
+main { isolation: isolate }
+nav::before { top: -44px; left: 20%; right: 15%; height: 44px; border-bottom: none; border-radius: 26px 26px 0 0 }
+nav::after { top: -96px; left: 55%; height: 96px; border-width: 0 0 0 4px }
+section { position: relative; display: flex; flex-wrap: wrap; align-content: start; justify-content: center }
+h2 {
+  width: 65%; padding: .38em; margin: 0 15% 1.75rem;
+  font-size: 1.25rem; background: #fffcef; border: 3px solid; border-radius: 40px;
+  box-shadow: 3px 4px #242135;
+}
+a { display: flex; align-items: center; flex-direction: column; gap: .85rem; width: 49%; max-width: 160px; text-decoration: none }
+section:not(:first-child) a { width: 95% }
+a svg {
+  width: clamp(74px, 9vw, 94px);
+  border: 4px solid #242135;
+  color: #242135;
+  border-radius: 28%;
+  box-shadow: 5px 6px #242135;
+  transition: transform .18s;
+}
+a:hover svg, a:focus-visible svg { transform: translateY(-7px) rotate(-5deg) }
+a:active svg { transform: translate(3px,4px); box-shadow: 2px 2px #242135 }
+section::before { top: 38px; height: 50px; border-width: 0 0 0 4px }
+section:first-child::before { top: 56px; width: 49%; border-width: 4px 4px 0; border-radius: 15px }
+section:first-child::after { content: ""; position: absolute; height: 20px; top: 38px; border-left: 4px solid; z-index: -1 }
+@media (max-width: 700px) {
+  body { padding: 110px 0 145px; background-size: 750px auto, cover }
+  .sun { width: 84px; top: 2%; left: 5% }
+  .cloud { top: 4%; width: 32vw; height: 14vw }
+  main { max-width: 440px }
+  h1 { font-size: min(11.5vw, 3.25rem) }
+  nav { grid-template-columns: 1fr 1fr; margin-top: 2.2rem; row-gap: 2.1rem }
+  nav::before { display: none }
+  nav::after { left: calc(50% - 2px); top: -36px; height: 36px }
+  section:first-child { grid-column: span 2 }
+  section:first-child h2 { margin-inline: 25% }
+  section:first-child a { width: 46% }
+  section:not(:first-child)::after { content: ""; position: absolute; top: 16px; height: 4px; background: currentColor; width: 55%; left: 45%; z-index: -1 }
+  section:last-child::after { left: 0 }
+  .cloud:last-child { display: none }
+  section:first-child::before { width: 50%; top: 48px }
+  section:first-child::after { top: 30px; bottom: -52px; height: auto }
+  h2 { font-size: 1.1rem; width: 80%; margin: 0 10% 1.25rem; max-width: 145px }
+  a { font-size: 1rem; max-width: none }
+  a svg { width: 70px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud { animation: none }
+  a svg { transition: none }
+}

@@ -1,6 +1,7 @@
-# Personal homepage
+# Project garden
 
-GitHub Pages publishes the `docs/` directory on `main` at https://hannovonbergen.github.io/.
+GitHub Pages publishes `docs/` from `main` to https://hannovonbergen.github.io/.
 
-Change the text and links in `docs/index.html` and the layout in `docs/style.css`. The illustrations are standalone SVG files in `docs/`.
-Open the HTML file directly in a browser to preview. Push to main to publish.
+Run `python3 -m http.server 8000 --directory docs` and open http://localhost:8000/.
+The homepage links to standalone activities in `numbers/`, `colors/` and `walk/`.
+Each has its own HTML and script. They share `activity.css` and the locally hosted Fredoka font.

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 300" fill="#87cd66" stroke="#242135" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <g id="tree">
+   <path fill="#cf8654" d="M-9 0V-95H9V0Z"/>
+   <path fill="#4ab576" d="M0-57C-66-36-66-102-43-113C-44-180 43-180 44-113C72-98 59-36 0-57Z"/>
+   <path fill="none" d="M0-54V-115M0-91L-23-111M0-79L26-104"/>
+  </g>
+  <g id="flower" stroke-width="3">
+   <path d="M0 0v30Q-20 30-20 18Q0 18 0 30"/>
+   <path fill="currentColor" d="M-6-7C-6-22 8-20 8-7C22-10 21 5 9 5C17 17 2 21 0 10C-6 21-18 12-10 4C-22 2-17-12-6-7Z"/>
+   <circle r="5" fill="#ffda50"/>
+  </g>
+ </defs>
+ <path fill="#65b7a0" d="M-10 54Q190 61 406 155Q640 239 842 161Q1220 28 1450 86V310H-10Z"/>
+ <path fill="#a5da65" d="M-10 162Q250 54 630 173T1450 137V310H-10Z"/>
+ <use href="#tree" x="125" y="185"/>
+ <use href="#tree" transform="translate(224 165) scale(.65)"/>
+ <use href="#tree" x="1350" y="180"/>
+ <g transform="translate(1120 59)">
+   <path fill="#ffeba8" d="M0 128V41L62-4L124 41V128Z"/>
+   <path fill="#ff755c" d="M-15 43L62-20L139 43L129 55L62 3L-5 55Z"/>
+   <path fill="#bf7551" d="M40 128V89A22 22 0 0 1 84 89V128Z"/>
+   <circle cx="62" cy="40" r="13" fill="#b9ecf8"/>
+ </g>
+ <path d="M-10 175Q250 121 568 204Q756 248 1020 192T1450 187V310H-10Z"/>
+ <path fill="#ffe1a0" d="M1159 170Q1010 207 727 218Q522 227 476 310H847Q762 266 921 246T1206 166Z"/>
+ <g color="#fff9ee">
+  <use href="#flower" x="75" y="234"/><use href="#flower" x="365" y="197"/><use href="#flower" x="985" y="256"/>
+  <use href="#flower" x="1292" y="194"/>
+ </g>
+ <g color="#ff8fad">
+  <use href="#flower" x="262" y="224"/><use href="#flower" x="412" y="246"/><use href="#flower" x="1236" y="236"/>
+ </g>
+ <path fill="none" d="M140 233l8 9 8-14M478 208l5 8 6-7M1098 258l6 10 8-13M1357 227l7 7 6-12"/>
+</svg>
