@@ -52,7 +52,7 @@ function dotScene(n,renderer) {
   }
   function pick(x,y,zoom) {
     const point=nearest(camera[0]+BigInt(Math.round(x/pixel)),camera[1]+BigInt(Math.round(y/pixel)),level,n)
-    anchor={point,zoom,offset:point.map((p,i)=>Number(camera[i]-p)*pixel)}
+    anchor={point,zoom,distance:Math.min(1,max-zoom),offset:point.map((p,i)=>Number(camera[i]-p)*pixel)}
   }
   function frame(w,h,zoom) {
     base=Math.min(.94*w/Number(width),.94*h/Number(height),110/1024)
@@ -63,19 +63,19 @@ function dotScene(n,renderer) {
       camera=center.slice()
       anchor=null
     } else if (anchor) {
-      const t=1-smooth(Math.abs(zoom-anchor.zoom))
+      const t=1-smooth(Math.abs(zoom-anchor.zoom)/(anchor.distance || 1))
       camera=anchor.point.map((p,i)=>p+BigInt(Math.round(anchor.offset[i]*t/pixel)))
     }
-    if (zoom>0 && zoom<.4) {
-      const t=smooth(zoom/.4)
-      camera=camera.map((p,i)=>center[i]+BigInt(Math.round(Number(p-center[i])*t)))
-    }
+    // A selected perimeter dot must be able to reach the centre. Limit
+    // panning by the outermost dots, not by half the viewport width.
     const limits=[width,height]
-    for(let i=0;i<2;i++) {
-      const margin=BigInt(Math.round((i?h:w)*.44/pixel))
-      if (limits[i]<2n*margin) camera[i]=limits[i]/2n
-      else if (camera[i]<margin) camera[i]=margin
-      else if (camera[i]>limits[i]-margin) camera[i]=limits[i]-margin
+    for (let i=0;i<2;i++) {
+      if (camera[i]<512n) camera[i]=512n
+      if (camera[i]>limits[i]-512n) camera[i]=limits[i]-512n
+    }
+    if (zoom>0 && zoom<.4 && anchor.zoom>zoom) {
+      const t=smooth(zoom/Math.min(.4,anchor.zoom))
+      camera=camera.map((p,i)=>center[i]+BigInt(Math.round(Number(p-center[i])*t)))
     }
     function visit(x,y,k,count,tone) {
       const size=Number(pitch[k])*pixel

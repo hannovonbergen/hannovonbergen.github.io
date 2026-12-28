@@ -125,108 +125,157 @@ function createRenderer(canvas) {
   return {add,draw}
 }
 
-// A level is a 10 × 10 × 10 assembly. Pack incomplete assemblies recursively
-// into the next free slot so the small remainder occupies its actual volume.
+// Pick against the same three projected faces as the vertex shader.
+// Return the frontmost depth at the pointer, even for differently sized cubes.
+function surfaceDepth(piece,x,y) {
+  const dx=(x-piece.x)/piece.side, dy=(y-piece.y)/piece.side
+  const axes=[[.84,-.27,.47],[-.54,-.42,.73],[0,.87,.49]]
+  let depth=Infinity
+  for (let i=0;i<3;i++) {
+    const [ax,ay,az]=axes[i], [bx,by,bz]=axes[(i+1)%3]
+    const [cx,cy,cz]=axes[(i+2)%3]
+    const det=ax*by-ay*bx
+    const u=((dx+cx/2)*by-(dy+cy/2)*bx)/det
+    const v=((dy+cy/2)*ax-(dx+cx/2)*ay)/det
+    if (Math.abs(u)<=.5 && Math.abs(v)<=.5) {
+      depth=Math.min(depth,piece.z+piece.side*(az*u+bz*v-cz/2))
+    }
+  }
+  return depth
+}
+
+const solidity=.82
+function assembly(total,root=false) {
+  const pieces=[]
+  function fill(value,x,y,z,span,level) {
+    const unit=1000n**BigInt(level)
+    const count=Number(value/unit)
+    for (let i=0;i<count;i++) {
+      // Negative Z is up. Fill each hundred from back to front, then
+      // start the next layer above it with its first row visible.
+      const a=x+i%10*span, b=y-Math.floor(i/10)%10*span
+      const layer=Math.floor(i/100)
+      const c=z-layer*span
+      pieces.push({x:.84*a-.54*b,y:-.27*a-.42*b+.87*c,z:.47*a+.73*b+.49*c,
+        layer,span,level,tone:palette[level%palette.length]})
+    }
+    if (value%unit) {
+      // Place the next smaller grid on the top face of the first cube
+      // in the highest layer. Keep its footprint within that face.
+      const step=span*solidity/10
+      const top=z-(Math.floor((count-1)/100)+solidity/2)*span
+      fill(value%unit,x-4.5*step,y+4.5*step,top-step/2,step,level-1)
+    }
+  }
+  const level=Math.floor((String(root ? total : total-1n).length-1)/3)
+  fill(total,0,0,0,1,level)
+  const left=Math.min(...pieces.map(p=>p.x-.69*p.span))
+  const right=Math.max(...pieces.map(p=>p.x+.69*p.span))
+  const top=Math.min(...pieces.map(p=>p.y-.78*p.span))
+  const bottom=Math.max(...pieces.map(p=>p.y+.78*p.span))
+  const midDepth=(Math.min(...pieces.map(p=>p.z))+Math.max(...pieces.map(p=>p.z)))/2
+  for (const p of pieces) {
+    p.x-=(left+right)/2
+    p.y-=(top+bottom)/2
+    p.z-=midDepth
+  }
+  return {pieces,width:right-left,height:bottom-top,level}
+}
+
 function blockScene(n,renderer) {
-  function assembly(total,root=false) {
-    const pieces = []
-    function fill(value,x,y,z,span,level) {
-      const unit = 1000n ** BigInt(level)
-      const count = Number(value/unit)
-      for (let i=0;i<=count;i++) {
-        const a=x+i%10*span, b=y+Math.floor(i/10)%10*span, c=z+Math.floor(i/100)*span
-        if (i===count) {
-          if (value%unit) fill(value%unit,a,b,c,span/10,level-1)
-          break
-        }
-        pieces.push({x:.84*a-.54*b,y:-.27*a-.42*b+.87*c,z:.47*a+.73*b+.49*c,
-          layer:c,span,unit,level,tone:palette[level%palette.length]})
-      }
-    }
-    const level = Math.max(0, Math.floor((String(root ? total : total-1n).length-1)/3))
-    fill(total,0,0,0,1,level)
-    const left=Math.min(...pieces.map(p=>p.x-.69*p.span))
-    const right=Math.max(...pieces.map(p=>p.x+.69*p.span))
-    const top=Math.min(...pieces.map(p=>p.y-.78*p.span))
-    const bottom=Math.max(...pieces.map(p=>p.y+.78*p.span))
-    for (const p of pieces) {
-      p.x-=(left+right)/2
-      p.y-=(top+bottom)/2
-      p.z-=7.605
-    }
-    return {pieces,width:right-left,height:bottom-top,level}
-  }
-  const path = [assembly(n,true)]
-  const max = path[0].level + (n>1n ? 1 : 0)
-  let targets = []
-  function choose(step,index) {
-    const node=path[step]
-    const piece=node.pieces[index]
-    if (!piece || node.focus===index) return
-    node.focus=index
+  const root=assembly(n,true)
+  const path=[{node:root,start:0}]
+  let targets=[], viewportSize, currentStep
+  const scene={frame,pick,max:n===1n ? 0 : root.level+1}
+
+  function choose(step,piece) {
+    const entry=path[step]
+    entry.focus=piece
     path.length=step+1
-    path.push(assembly(piece.unit))
+    entry.children=piece.level ? assembly(1000n**BigInt(piece.level)) : null
+    if (entry.children) path.push({node:entry.children,start:entry.start+1})
+    scene.max=n===1n ? 0 : entry.start+piece.level+1
   }
+
   function frame(w,h,zoom) {
-    const step=Math.floor(zoom)
-    for (let i=0;i<=step && i<max;i++) if (!path[i+1]) choose(i,0)
-    const node=path[step]
-    const focus=node.pieces[node.focus]
-    const next=path[step+1]
-    const f=zoom-step
+    viewportSize=Math.min(w,h)
+    let step=0
+    while (true) {
+      const entry=path[step]
+      if (!entry.focus) {
+        const front=entry.node.pieces.reduce((a,b)=>b.level===entry.node.level && b.z<a.z ? b : a)
+        choose(step,front)
+      }
+      if (!path[step+1] || path[step+1].start>zoom) break
+      step++
+    }
+    currentStep=step
+    const {node,focus,start}=path[step]
+    const f=clamp(zoom-start)
     const fit=a=>.91*Math.min(w/a.width,h/a.height)
-    const scale=fit(node)
+    const scale=node.snapshot ? viewportSize : fit(node)
+    const next=path[step].children
+    const initial=scale*focus.span*solidity
+    const final=focus.level ? fit(next)*10 : Math.max(initial,viewportSize*.28)
     const shift=smooth(f)
-    const gap=.18
-    const initial=scale*(1-gap)
-    const final=focus ? fit(next)*(focus.level ? 10 : 1-gap) : initial
     const size=initial*(final/initial)**shift
     targets=[]
+    function draw(x,y,z,side,p,tone=p.tone,edge=1) {
+      if (side<.15 || Math.abs(x)>w/2+side || Math.abs(y)>h/2+side) return
+      renderer.add(x,y,z,side,tone,edge)
+      targets.push({x,y,z,side,p,tone,edge})
+    }
     for (const p of node.pieces) {
-      let x=p.x*scale, y=p.y*scale
-      if (f && p===focus) {
+      const cx=focus.x*scale*(1-shift), cy=focus.y*scale*(1-shift)
+      const cz=focus.z*scale*(1-shift)
+      if (f && p===focus && p.level) {
         const split=smooth((f-.1)/.78)
         const tint=p.tone.map((v,i)=>mix(v,next.pieces[0].tone[i],split))
-        const unit=p.level ? size/10 : size
-        // Pull the ten layers apart first, then open the joints within
-        // each layer. At either endpoint the positions match the next frame.
+        const unit=size/10
         const lift=.4*Math.sin(Math.PI*f)**2
         for (const child of next.pieces) {
-          const dz=p.level ? (child.layer-4.5)*lift : 0
-          const side=p.level ? unit*(1-gap*split) : size
-          renderer.add(x*(1-shift)+child.x*unit,y*(1-shift)+(child.y+.87*dz)*unit,
-            p.z*scale*(1-shift)+(child.z+.49*dz)*unit,side,tint,p.level?split:1)
+          const dz=(4.5-child.layer)*lift
+          draw(cx+child.x*unit,cy+(child.y+.87*dz)*unit,cz+(child.z+.49*dz)*unit,
+            unit*mix(1,solidity,split),child,tint,split)
         }
         continue
       }
-      const side=size*p.span
-      if (f) {
-        const dx=p.x-focus.x, dy=p.y-focus.y
-        const length=Math.hypot(dx,dy) || 1
-        const spread=size/(1-gap)
-        const clearance=smooth(f/.68)*size*.92 + smooth((f-.64)/.36)*Math.hypot(w,h)
-        x=focus.x*scale*(1-shift)+dx*(spread+clearance/length)
-        y=focus.y*scale*(1-shift)+dy*(spread+clearance/length)
-      }
-      if (side<.15) continue
-      if (Math.abs(x)>w/2+side || Math.abs(y)>h/2+side) continue
-      renderer.add(x,y,p.z*scale,side,p.tone,1)
-      if (!f && step<max && p.level===node.level) targets.push({p,x,y,side})
+      const dx=p.x-focus.x, dy=p.y-focus.y
+      const ratio=size/initial*scale
+      // Keep neighbouring units in view on the last step. Only move them
+      // apart when the selected block needs space to unfold.
+      const clearance=focus.level && f ?
+        (smooth(f/.68)*size*.92+smooth((f-.64)/.36)*Math.hypot(w,h))/(Math.hypot(dx,dy)||1) : 0
+      draw(cx+dx*(ratio+clearance),cy+dy*(ratio+clearance),cz+(p.z-focus.z)*ratio,
+        p.span*solidity*ratio,p,p.tone,mix(p.edge ?? 1,1,shift))
     }
   }
+
   function pick(x,y,zoom) {
-    if (!Number.isInteger(zoom) || !targets.length) return
-    // Intersect an orthographic ray with the three visible faces.
-    let hit, depth=Infinity
-    for (const {p,x:cx,y:cy,side} of targets) {
-      const dx=(x-cx)/side, dy=(y-cy)/side
-      const u=dx*.84-dy*.27, v=-dx*.54-dy*.42, r=dy*.87
-      const near=Math.max((-.5-u)/.47,(-.5-v)/.73,(-.5-r)/.49)
-      const far=Math.min((.5-u)/.47,(.5-v)/.73,(.5-r)/.49)
-      const distance=p.z+near*p.span
-      if (near<=far && distance<depth) { hit=p; depth=distance }
+    let hit,depth=Infinity,nearest=Infinity
+    for (const target of targets) {
+      const d=surfaceDepth(target,x,y)
+      const distance=Math.hypot(x-target.x,y-target.y)
+      if (d<depth || (depth===Infinity && distance<nearest)) {
+        hit=target
+        depth=d
+        nearest=distance
+      }
     }
-    if (hit && hit.level===path[zoom].level) choose(zoom,path[zoom].pieces.indexOf(hit))
+    if (!hit) return
+    if (zoom===path[currentStep].start) {
+      choose(currentStep,hit.p)
+    } else {
+      // A tap during a split starts from the actual visible geometry. Keep
+      // earlier steps so that travelling backwards retraces the same path.
+      const pieces=targets.map(t=>({
+        x:t.x/viewportSize,y:t.y/viewportSize,z:t.z/viewportSize,
+        span:t.side/(solidity*viewportSize),level:t.p.level,tone:t.tone,edge:t.edge
+      }))
+      path.length=currentStep+1
+      path.push({node:{pieces,snapshot:true},start:zoom})
+      choose(currentStep+1,pieces[targets.indexOf(hit)])
+    }
   }
-  return {frame,pick,max}
+  return scene
 }

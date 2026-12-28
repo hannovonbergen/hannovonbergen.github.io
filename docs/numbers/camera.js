@@ -31,6 +31,7 @@ function cameraResize() {
   if (!w || !h) return
   scene.frame(w,h,zoom)
   gpu.draw(w,h,view==='dots')
+  zoomSlider.max=scene.max
   zoomSlider.value=zoom
   document.querySelector('#far').disabled=zoom<=0
   document.querySelector('#all').disabled=zoom<=0
@@ -145,6 +146,6 @@ viewport.onpointerup=e=>{
   if (zoom>=scene.max) return glide(0)
   const rect=viewport.getBoundingClientRect()
   scene.pick(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2,zoom)
-  glide(Math.floor(zoom)+1)
+  glide(zoom+1)
 }
 new ResizeObserver(cameraResize).observe(viewport)
