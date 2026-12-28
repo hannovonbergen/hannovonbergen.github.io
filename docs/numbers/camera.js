@@ -31,8 +31,8 @@ function cameraResize() {
   const w=viewport.clientWidth,h=viewport.clientHeight
   if (!w || !h) return
   scene.frame(w,h,zoom)
-  gpu.draw(w,h,view==='dots')
   if (view==='build') return
+  gpu.draw(w,h)
   zoomSlider.max=scene.max
   zoomSlider.value=zoom
   document.querySelector('#far').disabled=zoom<=0
@@ -62,7 +62,7 @@ function mountCamera(n) {
     scene=buildScene(n,gpu)
     return
   }
-  scene=view==='dots'?dotScene(n,gpu):blockScene(n,gpu)
+  scene=blockScene(n,gpu)
   label(viewport,t('Tap, scroll or pinch to zoom','Tippen, scrollen oder mit zwei Fingern zoomen'))
   zoomSlider.max=scene.max
   label(zoomSlider,'Zoom')
@@ -70,12 +70,6 @@ function mountCamera(n) {
   label(document.querySelector('#far'),t('Zoom out','Verkleinern'))
   label(document.querySelector('#all'),t('Show all','Alles zeigen'))
   document.querySelector('#zoom').hidden=!scene.max
-  // Start close enough to see the marbles, then pull back without replacing
-  // the field. Direct manipulation always takes over from the animation.
-  if (view==='dots' && n>=100n && !reducedMotion.matches) {
-    zoom=scene.max
-    glide(0)
-  }
 }
 
 function seek(value) {
@@ -153,7 +147,6 @@ viewport.onpointermove=e=>{
   const before=pointers.size===2?separation():0
   pointers.set(e.pointerId,e)
   if (before) seek(zoom+Math.log(separation()/before)/Math.log(11))
-  else if (scene.move) { scene.move(dx,dy); seek(zoom) }
   else seek(zoom-dy/viewport.clientHeight)
 }
 viewport.onpointercancel=e=>pointers.delete(e.pointerId)

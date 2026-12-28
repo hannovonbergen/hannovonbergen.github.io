@@ -62,16 +62,6 @@ function measure(cm) {
   return value.toLocaleString(locale(),{maximumSignificantDigits:4})+' '+unit
 }
 
-// Grow nested cubic shells. The floor under each block is filled before
-// that block arrives. The thousandth arrival closes a 10 × 10 × 10 cube.
-const shell=[]
-for (let edge=0;edge<10;edge++) {
-  for (let y=0;y<edge;y++) for (let x=0;x<edge;x++) shell.push([x,y,edge])
-  for (let z=0;z<=edge;z++) for (let y=0;y<=edge;y++) for (let x=0;x<=edge;x++) {
-    if (Math.max(x,y)===edge) shell.push([x,y,z])
-  }
-}
-
 function buildScene(target,renderer) {
   const panel=$('#transport'), progress=$('#progress')
   const play=$('#pause'), speed=$('#speed')
@@ -85,12 +75,17 @@ function buildScene(target,renderer) {
   stage.append(art,info)
   panel.hidden=false
   const refs=referenceObjects()
-  const endLog=Math.log10(Number(target))
-  const duration=target<=10n ? Number(target)*.38+.34 : 3.8+3.1*Math.min(endLog-1,2)+1.55*Math.max(0,endLog-3)+.34
+  const limit=Number(target)
+  const simulation=pouring(limit)
+  const painter=pileRenderer(renderer.gl)
+  const cutoff=timeAt(limit)
+  const duration=cutoff+1.65
   let time=0, rate=1, running=false, tick, previous, lastArt
-  // The first ten land individually. Speed then grows with the pile so
-  // even a googol can be reached in a few minutes.
-  const elapsed=()=>time<=3.8 ? time/.38 : 10**(time<=10 ? 1+(time-3.8)/3.1 : 3+(time-10)/1.55)
+  // Fixed stream samples give the same paths when scrubbing backwards.
+  const spray=Array.from({length:520},(_,i)=>({
+    phase:i/520,angle:i*2.399963,spread:.4+.6*Math.sin(i*17)**2,
+    speed:1.04+.28*Math.sin(i*24),tone:i%7===0?palette[1]:palette[2]
+  }))
   function controls() {
     play.textContent=running?'Ⅱ':time===duration?'↶':'▶'
     label(play,running?t('Pause','Pause'):time===duration?t('Replay','Wiederholen'):t('Play','Start'))
@@ -159,45 +154,42 @@ function buildScene(target,renderer) {
 
   function frame(w,h) {
     const done=time===duration
-    const arrivals=elapsed()
-    const amount=done?Number(target):Math.min(Number(target),arrivals)
-    const count=amount>=Number(target)?target:BigInt(Math.floor(amount))
-    const level=Math.floor((String(count||1n).length-1)/3)
-    const unit=1000n**BigInt(level)
-    const edgeCm=10**level
-    const extent=Math.max(1,Math.cbrt(amount/Number(unit)))
-    const size=Math.min(w*.307,h*.398)
-    const scale=size/extent
-    const base=h*.91
-    // Use one physical scale for both the reference and the projected stack.
-    reference(.87*scale/edgeCm,w,h,base)
-    const left=.16*w+.15*size
-    const floor=base-h/2-.69*size
-    function addPile(qty,step,depth,ox,oy,oz) {
-      const capacity=1000n**BigInt(depth)
-      const full=Number(qty/capacity)
-      const rest=qty%capacity
-      const color=palette[depth%palette.length]
-      const close=smooth((full-900)/100)
-      const tint=color.map((c,i)=>mix(c,palette[(depth+1)%palette.length][i],close))
-      for (let i=0;i<full;i++) {
-        const [a,b,c]=shell[i]
-        const x=ox+(a+.5)*step,y=oy+(b+.5)*step
-        let z=oz-(c+.5)*step
-        if (depth===0 && !done && !reducedMotion.matches) {
-          const age=arrivals-(Number(count)-full+i+1)
-          const phase=clamp(age/Math.max(.85,amount*.065))
-          z-=Math.min(1.8*step,.23*h)*(1-phase*phase)
-        }
-        renderer.add(left-.84*x+.54*y,floor+.27*x+.42*y+.87*z,
-          -.47*x-.73*y+.49*z,step*mix(.94,1,close),tint,1-close)
+    const amount=Math.min(limit,quantityAt(time))
+    const count=time>=cutoff?target:BigInt(Math.floor(amount))
+    const blend=limit<heapOnly?0:smooth((amount-heapStart)/(heapOnly-heapStart))
+    const objects=simulation.at(time)
+    const root=Math.cbrt(Math.max(1,amount))
+    // Packing fraction ~0.64. The cone profile integrates to
+    // pi * 0.74 * 1.25 / 3.25 times the cube of its radius.
+    const deposited=Math.min(limit,quantityAt(time-.46))
+    const pileRadius=Math.cbrt(1.75*deposited)
+    // Give the pile room to grow between camera pullbacks. Advance the
+    // camera smoothly by a factor of two, starting just before the rim.
+    const stops=Math.max(0,Math.log2(pileRadius/8))
+    const pullback=8*2**(Math.floor(stops)+smooth((stops%1)/.65))
+    const halfWidth=mix(1.6+1.47*root,1.08*pullback,blend)
+    const height=mix(5.5+1.23*root,1.63*pullback,blend)
+    const scale=Math.min(w*.297/halfWidth,h*.78/height)
+    const radius=pileRadius*scale*blend
+    reference(.949*scale,w,h,h*.79)
+
+    painter.draw(w,h,objects,scale,radius,blend,particle=>{
+      // A packet falls along a ballistic arc, then skitters down the
+      // surface. Grains already airborne finish after the inlet closes.
+      for (const sample of spray) {
+        const {phase,angle,spread,speed,tone}=sample
+        const age=((time*speed+phase)%1)/speed
+        if (time-age>cutoff || time-age<timeAt(heapStart) || phase>blend) continue
+        const fall=.46
+        const slide=clamp((age-fall)*speed/(1-fall*speed))
+        const dist=spread*(.065+.92*slide**1.4)
+        const x=dist*Math.cos(angle),z=dist*Math.sin(angle)
+        const surface=.74*(1-dist**1.25)
+        const lift=age<fall ? Math.max(.5,h*.84/radius-surface)*(1-(age/fall)**2) : .064*Math.abs(Math.sin(16*slide))*(1-slide)
+        const diameter=clamp(radius*.049,2.5,7)*spread*(1-slide**5)
+        particle(radius*x,radius*(surface+lift)+diameter*.5,radius*z,diameter,tone)
       }
-      if (rest && step>.65) {
-        const [a,b,c]=shell[full]
-        addPile(rest,step/10,depth-1,ox+a*step,oy+b*step,oz-c*step)
-      }
-    }
-    addPile(count,scale,level,0,0,0)
+    })
     const total=info.lastChild.firstChild
     const caption=info.lastChild.lastChild
     const value=String(count)
@@ -207,16 +199,10 @@ function buildScene(target,renderer) {
       const lead=value[0]+t('.',',')+value.slice(1,4)
       total.innerHTML='≈ '+lead+' × 10<sup>'+(value.length-1)+'</sup>'
     }
-    if (level) {
-      const power=[...String(level*3)].map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')
-      const label=level<=2 ? format(unit) : '10'+power
-      caption.innerHTML='<i style="background:'+colors[level%colors.length]+'"></i> = '+label+t(' blocks',' Würfel')
-    } else {
-      caption.textContent=done?t('All blocks placed','Alle Würfel gebaut'):
-        count===1n?t('block','Würfel'):t('blocks','Würfel')
-    }
+    caption.textContent=done?t('All blocks added','Alle Würfel da'):
+      count===1n?t('block','Würfel'):t('blocks','Würfel')
   }
   if (reducedMotion.matches) { time=duration; controls() }
   else toggle()
-  return {frame,toggle,dispose:pause}
+  return {frame,toggle,dispose() { pause(); painter.dispose() }}
 }

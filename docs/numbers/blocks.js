@@ -23,7 +23,6 @@ function createRenderer(canvas) {
     layout(location=0) in vec4 box;
     layout(location=1) in vec4 paint;
     uniform vec2 screen;
-    uniform bool dots;
     out vec2 uv;
     flat out vec4 tone;
     flat out int face;
@@ -35,13 +34,9 @@ function createRenderer(canvas) {
       tone=paint;
       size=box.w;
       vec3 p;
-      if(dots){
-        p=vec3((uv-.5)*size,0.);
-      }else{
-        // Three front-facing quads of a solid cube. The camera never crosses an axis.
-        vec3 q=(face==0?vec3(uv,0.):face==1?vec3(uv.x,0.,uv.y):vec3(0.,uv))*size-size*.5;
-        p=mat3(vec3(.84,-.27,.47),vec3(-.54,-.42,.73),vec3(0.,.87,.49))*q;
-      }
+      // Three front-facing quads of a solid cube. The camera never crosses an axis.
+      vec3 q=(face==0?vec3(uv,0.):face==1?vec3(uv.x,0.,uv.y):vec3(0.,uv))*size-size*.5;
+      p=mat3(vec3(.84,-.27,.47),vec3(-.54,-.42,.73),vec3(0.,.87,.49))*q;
       p+=box.xyz;
       gl_Position=vec4(p.xy*vec2(2.,-2.)/screen,p.z/(32.*max(screen.x,screen.y)),1.);
     }`)
@@ -50,42 +45,23 @@ function createRenderer(canvas) {
     flat in vec4 tone;
     flat in int face;
     flat in float size;
-    uniform bool dots;
     out vec4 color;
     void main(){
-      if(dots){
-        // Resolve a patch of tiny spheres analytically down to its average
-        // coverage, instead of aliasing subpixel dots into stripes.
-        vec2 st=uv*tone.a;
-        vec2 p=(fract(st)-.5)*2.;
-        float r=length(p);
-        float px=tone.a/size;
-        float z=sqrt(max(0.,1.-dot(p,p)));
-        vec3 norm=normalize(vec3(p,z));
-        float light=max(0.,dot(norm,normalize(vec3(-.48,-.64,.72))));
-        float shine=pow(max(0.,dot(norm,normalize(vec3(-.32,-.4,1.)))),40.);
-        vec3 rgb=tone.rgb*(.54+.62*light)+vec3(.85*shine+.13*pow(1.-z,3.));
-        float edge=1.-smoothstep(.88-px,.88+px,r);
-        float shadow=1.-smoothstep(.58,1.04,length(p-vec2(.06,.13)));
-        float detail=smoothstep(.55,3.8,size/tone.a);
-        color=mix(vec4(tone.rgb*.61,.86),vec4(rgb*edge,edge+(1.-edge)*shadow*.55),detail);
-      }else{
-        vec2 edge=min(uv,1.-uv);
-        float d=min(edge.x,edge.y);
-        float bevel=1.-smoothstep(.0,min(.065,2.4/size),d);
-        float shade=face==0?1.12:face==1?.91:.66;
-        vec3 rgb=tone.rgb*(shade+.065*(1.-uv.y-uv.x));
-        rgb+=face==0?.09:.015;
-        rgb+=tone.a*bevel*(uv.x+uv.y<1.?.22:-.19);
-        color=vec4(rgb,1.);
-      }
+      vec2 edge=min(uv,1.-uv);
+      float d=min(edge.x,edge.y);
+      float bevel=1.-smoothstep(.0,min(.065,2.4/size),d);
+      float shade=face==0?1.12:face==1?.91:.66;
+      vec3 rgb=tone.rgb*(shade+.065*(1.-uv.y-uv.x));
+      rgb+=face==0?.09:.015;
+      rgb+=tone.a*bevel*(uv.x+uv.y<1.?.22:-.19);
+      color=vec4(rgb,1.);
     }`)
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program)
   const screen = gl.getUniformLocation(program,'screen')
-  const dots = gl.getUniformLocation(program,'dots')
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+  const buffer=gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
   for(let i=0;i<2;i++){
     gl.enableVertexAttribArray(i)
     gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)
@@ -106,7 +82,10 @@ function createRenderer(canvas) {
     for (let i=0;i<3;i++) data[length++]=color[i]
     data[length++]=detail
   }
-  function draw(w,h,flat) {
+  function draw(w,h) {
+    gl.useProgram(program)
+    gl.bindVertexArray(null)
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
     const ratio = Math.min(2,devicePixelRatio)
     if (canvas.width !== Math.round(w*ratio) || canvas.height !== Math.round(h*ratio)) {
       canvas.width = Math.round(w*ratio)
@@ -115,14 +94,12 @@ function createRenderer(canvas) {
     gl.viewport(0,0,canvas.width,canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
     gl.uniform2f(screen,w,h)
-    gl.uniform1i(dots,flat?1:0)
-    if(flat) gl.disable(gl.DEPTH_TEST)
-    else gl.enable(gl.DEPTH_TEST)
+    gl.enable(gl.DEPTH_TEST)
     gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,length),gl.DYNAMIC_DRAW)
-    gl.drawArraysInstanced(gl.TRIANGLES,0,flat?6:18,length/8)
+    gl.drawArraysInstanced(gl.TRIANGLES,0,18,length/8)
     length=0
   }
-  return {add,draw}
+  return {add,draw,gl}
 }
 
 // Pick against the same three projected faces as the vertex shader.
